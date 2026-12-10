@@ -4,6 +4,7 @@ import {
   ClipboardList, Coffee, Droplets, LayoutDashboard, Leaf, Plus,
   Search, Settings, Sparkles, Utensils, X,
 } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { isSupabaseConfigured } from './lib/supabase'
 import type { Meal } from './types/nutrition'
 
@@ -52,7 +53,7 @@ function App() {
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
           <section className="stats-grid">
             <Stat icon={Utensils} label="Energie" value={fmt(total('kcal'))} unit="kcal" note="heute erfasst" tint="mint"/>
-            <Stat icon={WheatIcon} label="Kohlenhydrate" value={fmt(total('carbohydrates'))} unit="g" note="heute erfasst" tint="blue"/>
+            <Stat icon={ClipboardList} label="Kohlenhydrate" value={fmt(total('carbohydrates'))} unit="g" note="heute erfasst" tint="blue"/>
             <Stat icon={Droplets} label="Davon Zucker" value={fmt(total('sugar'))} unit="g" note="heute erfasst" tint="peach"/>
             <Stat icon={Leaf} label="Ballaststoffe" value={fmt(total('fiber'))} unit="g" note="heute erfasst" tint="lilac"/>
           </section>
@@ -72,7 +73,6 @@ function App() {
   </div>
 }
 
-function WheatIcon(props: {size?: number}) { return <ClipboardList size={props.size}/> }
-function Stat({icon: Icon,label,value,unit,note,tint}:{icon:typeof Apple;label:string;value:string;unit:string;note:string;tint:string}) {return <div className="stat-card"><div className={'stat-icon '+tint}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}<span>{unit}</span></div><div className="stat-note">{note}</div></div>}
+function Stat({icon: Icon,label,value,unit,note,tint}:{icon:LucideIcon;label:string;value:string;unit:string;note:string;tint:string}) {return <div className="stat-card"><div className={'stat-icon '+tint}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}<span>{unit}</span></div><div className="stat-note">{note}</div></div>}
 function Nutrient({label,value,unit,color}:{label:string;value:number;unit:string;color:string}) {return <div className="nutrient"><div><span>{label}</span><strong>{fmt(value)} {unit}</strong></div><div className="bar-track"><div className={'bar-fill '+color} style={{width: Math.min(value / Math.max(value + 15, 30) * 100, 100)+'%'}}/></div></div>}
 export default App
