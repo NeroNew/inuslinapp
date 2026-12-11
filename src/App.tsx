@@ -12,11 +12,6 @@ import AccountSettings from './components/AccountSettings'
 import type { Meal } from './types/nutrition'
 
 type Page = 'Übersicht' | 'Tagebuch' | 'Lebensmittel' | 'Rezepte' | 'Auswertungen' | 'Einstellungen'
-const initialMeals: Meal[] = [
-  { id: '1', name: 'Haferflocken mit Beeren', time: '08:15', type: 'Frühstück', nutrition: { kcal: 342, carbohydrates: 48, sugar: 11, fiber: 9, protein: 14, fat: 10 } },
-  { id: '2', name: 'Bunte Gemüse-Bowl', time: '12:40', type: 'Mittagessen', nutrition: { kcal: 486, carbohydrates: 52, sugar: 8, fiber: 13, protein: 24, fat: 18 } },
-  { id: '3', name: 'Naturjoghurt mit Nüssen', time: '15:20', type: 'Snack', nutrition: { kcal: 218, carbohydrates: 12, sugar: 7, fiber: 3, protein: 12, fat: 15 } },
-]
 const nav: { label: Page; icon: typeof LayoutDashboard }[] = [
   { label: 'Übersicht', icon: LayoutDashboard }, { label: 'Tagebuch', icon: CalendarDays },
   { label: 'Lebensmittel', icon: Apple }, { label: 'Rezepte', icon: BookOpen },
@@ -27,8 +22,11 @@ const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigit
 
 function App() {
   const [page, setPage] = useState<Page>('Übersicht')
-  const [meals, setMeals] = useState(initialMeals)
+  const [meals, setMeals] = useState<Meal[]>([])
   const [showAdd, setShowAdd] = useState(false)
+  const [mealSaving, setMealSaving] = useState(false)
+  const [mealError, setMealError] = useState('')
+  const [mealsLoading, setMealsLoading] = useState(false)
   const [foodName, setFoodName] = useState('')
   const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
@@ -47,13 +45,99 @@ function App() {
     return () => subscription.unsubscribe()
   }, [])
 
+  useEffect(() => {
+    if (!supabase || !session) { setMeals([]); return }
+    let cancelled = false
+    async function loadMeals() {
+      setMealsLoading(true)
+      setMealError('')
+      const start = new Date()
+      start.setHours(0, 0, 0, 0)
+      const end = new Date(start)
+      end.setDate(end.getDate() + 1)
+      const { data, error } = await supabase!
+        .from('meals')
+        .select('id,title,meal_type,eaten_at,meal_entries(energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)')
+        .eq('owner_id', session!.user.id)
+        .gte('eaten_at', start.toISOString())
+        .lt('eaten_at', end.toISOString())
+        .order('eaten_at', { ascending: true })
+      if (cancelled) return
+      if (error) {
+        setMealError('Mahlzeiten konnten nicht geladen werden: ' + error.message)
+      } else {
+        const labels: Record<string, Meal['type']> = { breakfast: 'Frühstück', lunch: 'Mittagessen', dinner: 'Abendessen', snack: 'Snack', other: 'Snack' }
+        const mapped: Meal[] = (data ?? []).map((row: any) => {
+          const entries = row.meal_entries ?? []
+          const total = (key: string) => entries.reduce((sum: number, entry: any) => sum + Number(entry[key] ?? 0), 0)
+          return {
+            id: row.id,
+            name: row.title || 'Mahlzeit',
+            time: new Date(row.eaten_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+            type: labels[row.meal_type] ?? 'Snack',
+            nutrition: {
+              kcal: total('energy_kcal_snapshot'),
+              carbohydrates: total('carbohydrates_g_snapshot'),
+              sugar: total('sugars_g_snapshot'),
+              fiber: total('fiber_g_snapshot'),
+              protein: total('protein_g_snapshot'),
+              fat: total('fat_g_snapshot'),
+            },
+          }
+        })
+        setMeals(mapped)
+      }
+      setMealsLoading(false)
+    }
+    loadMeals()
+    return () => { cancelled = true }
+  }, [session])
+
   if (authLoading) return <div className="auth-loading">NutriBalance wird geladen …</div>
   if (isSupabaseConfigured && supabase && !session) return <AuthScreen supabase={supabase}/>
 
-  function addMeal() {
-    if (!foodName.trim()) return
-    setMeals([...meals, { id: String(Date.now()), name: foodName.trim(), time: new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }), type: 'Snack', nutrition: { kcal: 0, carbohydrates: 0, sugar: 0, fiber: 0, protein: 0, fat: 0 } }])
-    setFoodName(''); setShowAdd(false)
+  async function addMeal() {
+    if (!foodName.trim() || !supabase || !session) return
+    setMealSaving(true)
+    setMealError('')
+    const { error } = await supabase.from('meals').insert({
+      owner_id: session.user.id,
+      meal_type: 'snack',
+      title: foodName.trim(),
+      eaten_at: new Date().toISOString(),
+    })
+    setMealSaving(false)
+    if (error) {
+      setMealError('Mahlzeit konnte nicht gespeichert werden: ' + error.message)
+      return
+    }
+    setFoodName('')
+    setShowAdd(false)
+    const start = new Date()
+    start.setHours(0, 0, 0, 0)
+    const end = new Date(start)
+    end.setDate(end.getDate() + 1)
+    const { data, error: loadError } = await supabase.from('meals')
+      .select('id,title,meal_type,eaten_at,meal_entries(energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)')
+      .eq('owner_id', session.user.id)
+      .gte('eaten_at', start.toISOString())
+      .lt('eaten_at', end.toISOString())
+      .order('eaten_at', { ascending: true })
+    if (loadError) {
+      setMealError('Mahlzeit gespeichert, aber die Liste konnte nicht aktualisiert werden: ' + loadError.message)
+      return
+    }
+    const labels: Record<string, Meal['type']> = { breakfast: 'Frühstück', lunch: 'Mittagessen', dinner: 'Abendessen', snack: 'Snack', other: 'Snack' }
+    setMeals((data ?? []).map((row: any) => {
+      const entries = row.meal_entries ?? []
+      const total = (key: string) => entries.reduce((sum: number, entry: any) => sum + Number(entry[key] ?? 0), 0)
+      return {
+        id: row.id, name: row.title || 'Mahlzeit',
+        time: new Date(row.eaten_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+        type: labels[row.meal_type] ?? 'Snack',
+        nutrition: { kcal: total('energy_kcal_snapshot'), carbohydrates: total('carbohydrates_g_snapshot'), sugar: total('sugars_g_snapshot'), fiber: total('fiber_g_snapshot'), protein: total('protein_g_snapshot'), fat: total('fat_g_snapshot') },
+      }
+    }))
   }
 
   return <div className="app-shell">
@@ -68,7 +152,7 @@ function App() {
       <header className="topbar"><button className="hamburger" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumb">Mein Bereich <span>/</span> <strong>{page}</strong></div><div className="top-actions"><span className="today"><CalendarDays size={16}/> Heute</span><div className="avatar">N</div></div></header>
       <div className="page-content">
         <div className="welcome-row"><div><div className="eyebrow">DEIN ERNÄHRUNGSÜBERBLICK</div><h1>{page === 'Übersicht' ? 'Guten Tag!' : page}</h1><p className="subtitle">{page === 'Übersicht' ? 'Hier ist dein Überblick über den heutigen Tag.' : page === 'Tagebuch' ? 'Alle Mahlzeiten und Einträge auf einen Blick.' : page === 'Lebensmittel' ? 'Deine Lebensmittel und ihre Nährwerte.' : page === 'Rezepte' ? 'Deine Rezepte und Zutaten.' : page === 'Einstellungen' ? 'Verwalte dein Konto und deine Sicherheit.' : 'Entwicklungen und Muster besser verstehen.'}</p></div>{page !== 'Einstellungen' && <button className="primary-btn" onClick={() => setShowAdd(true)}><Plus size={18}/> Mahlzeit hinzufügen</button>}</div>
-        {page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} recoveryMode={recoveryMode}/> : <>
+        {mealError && page !== 'Einstellungen' && <div className="form-error meal-error">{mealError}</div>}{page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} recoveryMode={recoveryMode}/> : <>
         {!isSupabaseConfigured && <div className="notice"><span className="notice-dot"/> <span><strong>Lokaler Vorschaumodus</strong> – Beispieldaten werden nur in dieser Sitzung gehalten. Supabase ist noch nicht verbunden.</span></div>}
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
           <section className="stats-grid">
@@ -78,7 +162,7 @@ function App() {
             <Stat icon={Leaf} label="Ballaststoffe" value={fmt(total('fiber'))} unit="g" note="heute erfasst" tint="lilac"/>
           </section>
           <div className="content-grid"><section className="panel meals-panel"><div className="panel-heading"><div><h2>Deine Mahlzeiten</h2><p>Was heute auf deinem Teller war</p></div><button className="text-btn" onClick={() => setPage('Tagebuch')}>Alle ansehen →</button></div>
-            {meals.length ? meals.map(m => <div className="meal-row" key={m.id}><div className="meal-symbol">{m.type === 'Frühstück' ? <Coffee/> : m.type === 'Mittagessen' ? <Utensils/> : <Apple/>}</div><div className="meal-info"><strong>{m.name}</strong><small>{m.type} · {m.time}</small></div><div className="meal-kcal"><strong>{m.nutrition.kcal} kcal</strong><small>{m.nutrition.carbohydrates} g Kohlenhydrate</small></div></div>) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
+            {mealsLoading ? <div className="empty">Mahlzeiten werden geladen …</div> : meals.length ? meals.map(m => <div className="meal-row" key={m.id}><div className="meal-symbol">{m.type === 'Frühstück' ? <Coffee/> : m.type === 'Mittagessen' ? <Utensils/> : <Apple/>}</div><div className="meal-info"><strong>{m.name}</strong><small>{m.type} · {m.time}</small></div><div className="meal-kcal"><strong>{m.nutrition.kcal} kcal</strong><small>{m.nutrition.carbohydrates} g Kohlenhydrate</small></div></div>) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
             <button className="add-dashed" onClick={() => setShowAdd(true)}><Plus size={17}/> Weitere Mahlzeit eintragen</button>
           </section>
           <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>Aufnahme heute</p></div><span className="soft-tag">Heute</span></div>
@@ -90,7 +174,7 @@ function App() {
         </>}
       </div>
     </main>
-    {showAdd && <div className="modal-backdrop" onClick={() => setShowAdd(false)}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowAdd(false)}><X/></button><div className="eyebrow">TAGEBUCH</div><h2>Mahlzeit hinzufügen</h2><p>Trage zunächst den Namen ein. Mengen und Nährwerte ergänzen wir im nächsten Schritt.</p><label htmlFor="food-name">Bezeichnung</label><input id="food-name" autoFocus value={foodName} onChange={e => setFoodName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addMeal()} placeholder="z. B. Vollkornbrot mit Avocado"/><div className="modal-actions"><button className="secondary-btn" onClick={() => setShowAdd(false)}>Abbrechen</button><button className="primary-btn" onClick={addMeal} disabled={!foodName.trim()}>Eintragen</button></div></div></div>}
+    {showAdd && <div className="modal-backdrop" onClick={() => setShowAdd(false)}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowAdd(false)}><X/></button><div className="eyebrow">TAGEBUCH</div><h2>Mahlzeit hinzufügen</h2><p>Trage zunächst den Namen ein. Mengen und Nährwerte ergänzen wir im nächsten Schritt.</p><label htmlFor="food-name">Bezeichnung</label><input id="food-name" autoFocus value={foodName} onChange={e => setFoodName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addMeal()} placeholder="z. B. Vollkornbrot mit Avocado"/>{mealError && <div className="form-error">{mealError}</div>}<div className="modal-actions"><button className="secondary-btn" onClick={() => setShowAdd(false)}>Abbrechen</button><button className="primary-btn" onClick={addMeal} disabled={!foodName.trim() || mealSaving}>{mealSaving ? 'Wird gespeichert …' : 'Eintragen'}</button></div></div></div>}
   </div>
 }
 
