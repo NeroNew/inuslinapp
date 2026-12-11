@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Check, Lock, LogOut, ShieldCheck, X } from 'lucide-react'
+import NutritionGoals from './NutritionGoals'
 
 const checks = [
   { label: 'Mindestens 8 Zeichen', test: (v: string) => v.length >= 8 },
@@ -10,7 +11,7 @@ const checks = [
   { label: 'Mindestens eine Zahl', test: (v: string) => /[0-9]/.test(v) },
 ]
 
-export default function AccountSettings({ supabase, email, recoveryMode = false }: { supabase: SupabaseClient; email: string; recoveryMode?: boolean }) {
+export default function AccountSettings({ supabase, email, userId, recoveryMode = false }: { supabase: SupabaseClient; email: string; userId: string; recoveryMode?: boolean }) {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -56,6 +57,7 @@ export default function AccountSettings({ supabase, email, recoveryMode = false 
   }
 
   return <div className="settings-stack">
+    <NutritionGoals supabase={supabase} userId={userId}/>
     <section className="panel settings-panel"><div className="settings-title"><div className="settings-icon"><ShieldCheck/></div><div><h2>Kontosicherheit</h2><p>Deine Anmeldung und dein Passwort</p></div></div><div className="account-email"><span>Angemeldet als</span><strong>{email}</strong></div>
       <form onSubmit={changePassword} className="password-change-form">
         <h3>Passwort ändern</h3>
