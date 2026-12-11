@@ -32,6 +32,7 @@ function App() {
   const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
+  const [recoveryMode, setRecoveryMode] = useState(false)
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured)
   const total = (key: keyof Meal['nutrition']) => sum(meals, key)
 
@@ -40,7 +41,7 @@ function App() {
     supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoading(false) })
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
-      if (event === 'PASSWORD_RECOVERY') setPage('Einstellungen')
+      if (event === 'PASSWORD_RECOVERY') { setRecoveryMode(true); setPage('Einstellungen') }
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -66,7 +67,7 @@ function App() {
       <header className="topbar"><button className="hamburger" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumb">Mein Bereich <span>/</span> <strong>{page}</strong></div><div className="top-actions"><span className="today"><CalendarDays size={16}/> Heute</span><div className="avatar">N</div></div></header>
       <div className="page-content">
         <div className="welcome-row"><div><div className="eyebrow">DEIN ERNÄHRUNGSÜBERBLICK</div><h1>{page === 'Übersicht' ? 'Guten Tag!' : page}</h1><p className="subtitle">{page === 'Übersicht' ? 'Hier ist dein Überblick über den heutigen Tag.' : page === 'Tagebuch' ? 'Alle Mahlzeiten und Einträge auf einen Blick.' : page === 'Lebensmittel' ? 'Deine Lebensmittel und ihre Nährwerte.' : page === 'Rezepte' ? 'Deine Rezepte und Zutaten.' : page === 'Einstellungen' ? 'Verwalte dein Konto und deine Sicherheit.' : 'Entwicklungen und Muster besser verstehen.'}</p></div>{page !== 'Einstellungen' && <button className="primary-btn" onClick={() => setShowAdd(true)}><Plus size={18}/> Mahlzeit hinzufügen</button>}</div>
-        {page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''}/> : <>
+        {page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} recoveryMode={recoveryMode}/> : <>
         {!isSupabaseConfigured && <div className="notice"><span className="notice-dot"/> <span><strong>Lokaler Vorschaumodus</strong> – Beispieldaten werden nur in dieser Sitzung gehalten. Supabase ist noch nicht verbunden.</span></div>}
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
           <section className="stats-grid">
