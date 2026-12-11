@@ -1,14 +1,16 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
 import {
   Activity, Apple, BookOpen, CalendarDays, ChevronDown, CircleHelp,
   ClipboardList, Coffee, Droplets, LayoutDashboard, Leaf, Plus,
   Search, Settings, Sparkles, Utensils, X,
 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
-import { isSupabaseConfigured } from './lib/supabase'
+import { isSupabaseConfigured, supabase } from './lib/supabase'
+import AuthScreen from './components/AuthScreen'
+import AccountSettings from './components/AccountSettings'
 import type { Meal } from './types/nutrition'
 
-type Page = 'Übersicht' | 'Tagebuch' | 'Lebensmittel' | 'Rezepte' | 'Auswertungen'
+type Page = 'Übersicht' | 'Tagebuch' | 'Lebensmittel' | 'Rezepte' | 'Auswertungen' | 'Einstellungen'
 const initialMeals: Meal[] = [
   { id: '1', name: 'Haferflocken mit Beeren', time: '08:15', type: 'Frühstück', nutrition: { kcal: 342, carbohydrates: 48, sugar: 11, fiber: 9, protein: 14, fat: 10 } },
   { id: '2', name: 'Bunte Gemüse-Bowl', time: '12:40', type: 'Mittagessen', nutrition: { kcal: 486, carbohydrates: 52, sugar: 8, fiber: 13, protein: 24, fat: 18 } },
@@ -17,7 +19,7 @@ const initialMeals: Meal[] = [
 const nav: { label: Page; icon: typeof LayoutDashboard }[] = [
   { label: 'Übersicht', icon: LayoutDashboard }, { label: 'Tagebuch', icon: CalendarDays },
   { label: 'Lebensmittel', icon: Apple }, { label: 'Rezepte', icon: BookOpen },
-  { label: 'Auswertungen', icon: Activity },
+  { label: 'Auswertungen', icon: Activity }, { label: 'Einstellungen', icon: Settings },
 ]
 const sum = (meals: Meal[], key: keyof Meal['nutrition']) => meals.reduce((n, m) => n + m.nutrition[key], 0)
 const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n)
@@ -29,7 +31,22 @@ function App() {
   const [foodName, setFoodName] = useState('')
   const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
+  const [session, setSession] = useState<Session | null>(null)
+  const [authLoading, setAuthLoading] = useState(isSupabaseConfigured)
   const total = (key: keyof Meal['nutrition']) => sum(meals, key)
+
+  useEffect(() => {
+    if (!supabase) { setAuthLoading(false); return }
+    supabase.auth.getSession().then(({ data }) => { setSession(data.session); setAuthLoading(false) })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, nextSession) => {
+      setSession(nextSession)
+      if (event === 'PASSWORD_RECOVERY') setPage('Einstellungen')
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  if (authLoading) return <div className="auth-loading">NutriBalance wird geladen …</div>
+  if (isSupabaseConfigured && supabase && !session) return <AuthScreen supabase={supabase}/>
 
   function addMeal() {
     if (!foodName.trim()) return
@@ -42,13 +59,14 @@ function App() {
       <div className="brand"><div className="brand-mark"><Leaf size={22}/></div><div><strong>NutriBalance</strong><small>Ernährung im Blick</small></div><button className="mobile-close" onClick={() => setMobileNav(false)}><X/></button></div>
       <div className="nav-caption">MENÜ</div>
       <nav>{nav.map(item => <button key={item.label} className={page === item.label ? 'nav-item active' : 'nav-item'} onClick={() => {setPage(item.label);setMobileNav(false)}}><item.icon size={19}/><span>{item.label}</span>{item.label === 'Tagebuch' && <span className="nav-count">{meals.length}</span>}</button>)}</nav>
-      <div className="sidebar-bottom"><div className="tip-card"><div className="tip-icon"><Sparkles size={17}/></div><strong>Kleine Schritte zählen</strong><p>Ein bewusster Blick auf deine Mahlzeiten kann neue Erkenntnisse bringen.</p></div><button className="nav-item"><Settings size={19}/><span>Einstellungen</span></button><button className="nav-item"><CircleHelp size={19}/><span>Hilfe & Info</span></button><div className="profile"><div className="avatar">N</div><div><strong>Mein Bereich</strong><small>Persönliches Tagebuch</small></div><ChevronDown size={16}/></div></div>
+      <div className="sidebar-bottom"><div className="tip-card"><div className="tip-icon"><Sparkles size={17}/></div><strong>Kleine Schritte zählen</strong><p>Ein bewusster Blick auf deine Mahlzeiten kann neue Erkenntnisse bringen.</p></div><button className="nav-item" onClick={() => setPage('Einstellungen')}><Settings size={19}/><span>Einstellungen</span></button><button className="nav-item"><CircleHelp size={19}/><span>Hilfe & Info</span></button><div className="profile"><div className="avatar">N</div><div><strong>Mein Bereich</strong><small>{session?.user.email ?? 'Lokale Vorschau'}</small></div><ChevronDown size={16}/></div></div>
     </aside>
     {mobileNav && <button className="scrim" onClick={() => setMobileNav(false)} aria-label="Menü schließen"/>}
     <main className="main-area">
       <header className="topbar"><button className="hamburger" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumb">Mein Bereich <span>/</span> <strong>{page}</strong></div><div className="top-actions"><span className="today"><CalendarDays size={16}/> Heute</span><div className="avatar">N</div></div></header>
       <div className="page-content">
-        <div className="welcome-row"><div><div className="eyebrow">DEIN ERNÄHRUNGSÜBERBLICK</div><h1>{page === 'Übersicht' ? 'Guten Tag!' : page}</h1><p className="subtitle">{page === 'Übersicht' ? 'Hier ist dein Überblick über den heutigen Tag.' : page === 'Tagebuch' ? 'Alle Mahlzeiten und Einträge auf einen Blick.' : page === 'Lebensmittel' ? 'Deine Lebensmittel und ihre Nährwerte.' : page === 'Rezepte' ? 'Deine Rezepte und Zutaten.' : 'Entwicklungen und Muster besser verstehen.'}</p></div><button className="primary-btn" onClick={() => setShowAdd(true)}><Plus size={18}/> Mahlzeit hinzufügen</button></div>
+        <div className="welcome-row"><div><div className="eyebrow">DEIN ERNÄHRUNGSÜBERBLICK</div><h1>{page === 'Übersicht' ? 'Guten Tag!' : page}</h1><p className="subtitle">{page === 'Übersicht' ? 'Hier ist dein Überblick über den heutigen Tag.' : page === 'Tagebuch' ? 'Alle Mahlzeiten und Einträge auf einen Blick.' : page === 'Lebensmittel' ? 'Deine Lebensmittel und ihre Nährwerte.' : page === 'Rezepte' ? 'Deine Rezepte und Zutaten.' : page === 'Einstellungen' ? 'Verwalte dein Konto und deine Sicherheit.' : 'Entwicklungen und Muster besser verstehen.'}</p></div>{page !== 'Einstellungen' && <button className="primary-btn" onClick={() => setShowAdd(true)}><Plus size={18}/> Mahlzeit hinzufügen</button>}</div>
+        {page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''}/> : <>
         {!isSupabaseConfigured && <div className="notice"><span className="notice-dot"/> <span><strong>Lokaler Vorschaumodus</strong> – Beispieldaten werden nur in dieser Sitzung gehalten. Supabase ist noch nicht verbunden.</span></div>}
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
           <section className="stats-grid">
@@ -66,13 +84,14 @@ function App() {
             <div className="neutral-note">Es ist kein allgemeines Tageslimit hinterlegt. Eigene Orientierungswerte kannst du später optional festlegen.</div>
           </section></div>
           <section className="insight-strip"><div className="insight-icon"><Sparkles/></div><div><strong>Dein Überblick, ohne starre Vorgaben</strong><p>Die Werte zeigen, was du eingetragen hast. Individuelle Ziele können später ergänzt werden – sie ersetzen keine medizinische Beratung.</p></div></section>
-        </> : <section className="panel placeholder-panel"><div className="placeholder-icon">{page === 'Lebensmittel' ? <Apple/> : page === 'Rezepte' ? <BookOpen/> : <Activity/>}</div><h2>{page} wird vorbereitet</h2><p>Dieser Bereich bekommt in den nächsten Entwicklungsschritten seine Funktionen.</p>{page === 'Lebensmittel' && <div className="search-box"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Lebensmittel suchen …"/></div>}</section>}
+        </> : page !== 'Einstellungen' ? <section className="panel placeholder-panel"><div className="placeholder-icon">{page === 'Lebensmittel' ? <Apple/> : page === 'Rezepte' ? <BookOpen/> : <Activity/>}</div><h2>{page} wird vorbereitet</h2><p>Dieser Bereich bekommt in den nächsten Entwicklungsschritten seine Funktionen.</p>{page === 'Lebensmittel' && <div className="search-box"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Lebensmittel suchen …"/></div>}</section> : null}
+        </>}
       </div>
     </main>
     {showAdd && <div className="modal-backdrop" onClick={() => setShowAdd(false)}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => setShowAdd(false)}><X/></button><div className="eyebrow">TAGEBUCH</div><h2>Mahlzeit hinzufügen</h2><p>Trage zunächst den Namen ein. Mengen und Nährwerte ergänzen wir im nächsten Schritt.</p><label htmlFor="food-name">Bezeichnung</label><input id="food-name" autoFocus value={foodName} onChange={e => setFoodName(e.target.value)} onKeyDown={e => e.key === 'Enter' && addMeal()} placeholder="z. B. Vollkornbrot mit Avocado"/><div className="modal-actions"><button className="secondary-btn" onClick={() => setShowAdd(false)}>Abbrechen</button><button className="primary-btn" onClick={addMeal} disabled={!foodName.trim()}>Eintragen</button></div></div></div>}
   </div>
 }
 
-function Stat({icon: Icon,label,value,unit,note,tint}:{icon:LucideIcon;label:string;value:string;unit:string;note:string;tint:string}) {return <div className="stat-card"><div className={'stat-icon '+tint}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}<span>{unit}</span></div><div className="stat-note">{note}</div></div>}
+function Stat({icon: Icon,label,value,unit,note,tint}:{icon:typeof Apple;label:string;value:string;unit:string;note:string;tint:string}) {return <div className="stat-card"><div className={'stat-icon '+tint}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}<span>{unit}</span></div><div className="stat-note">{note}</div></div>}
 function Nutrient({label,value,unit,color}:{label:string;value:number;unit:string;color:string}) {return <div className="nutrient"><div><span>{label}</span><strong>{fmt(value)} {unit}</strong></div><div className="bar-track"><div className={'bar-fill '+color} style={{width: Math.min(value / Math.max(value + 15, 30) * 100, 100)+'%'}}/></div></div>}
 export default App
