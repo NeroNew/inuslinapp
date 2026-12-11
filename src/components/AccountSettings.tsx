@@ -14,6 +14,8 @@ export default function AccountSettings({ supabase, email, recoveryMode = false 
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
+  const [nonce, setNonce] = useState('')
+  const [awaitingNonce, setAwaitingNonce] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -24,15 +26,24 @@ export default function AccountSettings({ supabase, email, recoveryMode = false 
     if (!recoveryMode && !current) return setError('Bitte gib dein aktuelles Passwort ein.')
     if (!valid) return setError('Das neue Passwort erfüllt noch nicht alle Anforderungen.')
     if (next !== confirm) return setError('Die neuen Passwörter stimmen nicht überein.')
+    if (awaitingNonce && !nonce.trim()) return setError('Bitte gib den Sicherheitscode aus deiner E-Mail ein.')
     setBusy(true)
     try {
-      if (!recoveryMode) {
-        const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: current })
-        if (verifyError) throw new Error('Das aktuelle Passwort ist nicht korrekt.')
+      const attributes: { password: string; currentPassword?: string; nonce?: string } = { password: next }
+      if (!recoveryMode) attributes.currentPassword = current
+      if (awaitingNonce) attributes.nonce = nonce.trim()
+      const { error: updateError } = await supabase.auth.updateUser(attributes)
+      if (updateError) {
+        if (!recoveryMode && !awaitingNonce && updateError.code === 'reauthentication_needed') {
+          const { error: reauthError } = await supabase.auth.reauthenticate()
+          if (reauthError) throw reauthError
+          setAwaitingNonce(true)
+          setSuccess('Wir haben dir einen Sicherheitscode per E-Mail geschickt. Bitte gib ihn unten ein und bestätige erneut.')
+          return
+        }
+        throw updateError
       }
-      const { error: updateError } = await supabase.auth.updateUser({ password: next })
-      if (updateError) throw updateError
-      setCurrent(''); setNext(''); setConfirm('')
+      setCurrent(''); setNext(''); setConfirm(''); setNonce(''); setAwaitingNonce(false)
       setSuccess('Dein Passwort wurde erfolgreich geändert.')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Das Passwort konnte nicht geändert werden.')
@@ -52,8 +63,8 @@ export default function AccountSettings({ supabase, email, recoveryMode = false 
         <label htmlFor="new-password">Neues Passwort</label><div className="auth-input"><Lock size={17}/><input id="new-password" type="password" autoComplete="new-password" required value={next} onChange={e => setNext(e.target.value)} placeholder="Neues Passwort"/></div>
         <div className="password-rules"><strong>Das neue Passwort muss enthalten:</strong>{checks.map(rule => <div key={rule.label} className={rule.test(next) ? 'rule valid' : 'rule'}>{rule.test(next) ? <Check size={14}/> : <span className="rule-empty"/>}{rule.label}</div>)}</div>
         <label htmlFor="confirm-new-password">Neues Passwort wiederholen</label><div className="auth-input"><Lock size={17}/><input id="confirm-new-password" type="password" autoComplete="new-password" required value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Neues Passwort wiederholen"/>{confirm && <span className={next === confirm ? 'match-ok' : 'match-no'}>{next === confirm ? <Check size={16}/> : <X size={16}/>}</span>}</div>
-        {recoveryMode && <div className="form-success">Du bist über den Wiederherstellungslink hier. Lege jetzt ein neues Passwort fest.</div>}{error && <div className="form-error">{error}</div>}{success && <div className="form-success">{success}</div>}
-        <button className="primary-btn" disabled={busy || (!recoveryMode && !current) || !valid || next !== confirm}>{busy ? 'Wird gespeichert …' : 'Passwort aktualisieren'}</button>
+        {recoveryMode && <div className="form-success">Du bist über den Wiederherstellungslink hier. Lege jetzt ein neues Passwort fest.</div>}{awaitingNonce && <><label htmlFor="reauth-code">Sicherheitscode aus deiner E-Mail</label><div className="auth-input"><Lock size={17}/><input id="reauth-code" inputMode="numeric" autoComplete="one-time-code" value={nonce} onChange={e => setNonce(e.target.value)} placeholder="Sicherheitscode"/></div></>}{error && <div className="form-error">{error}</div>}{success && <div className="form-success">{success}</div>}
+        <button className="primary-btn" disabled={busy || (!recoveryMode && !current) || !valid || next !== confirm || (awaitingNonce && !nonce.trim())}>{busy ? 'Wird gespeichert …' : awaitingNonce ? 'Sicherheitscode bestätigen' : 'Passwort aktualisieren'}</button>
       </form>
     </section>
     <section className="panel logout-panel"><div><strong>Bei NutriBalance abmelden</strong><p>Deine Daten bleiben in deinem Konto gespeichert.</p></div><button className="secondary-btn" onClick={logout}><LogOut size={16}/> Abmelden</button></section>
