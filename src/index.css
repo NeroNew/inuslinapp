@@ -46,3 +46,22 @@
  .meal-entry-details{padding:0 2px 14px}
  .meal-entry-nutrients{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 }
+
+/* Personal nutrition targets */
+.goal-form{margin-top:22px;max-width:620px}
+.goal-form>label,.goal-fields label{display:block;font-size:11px;font-weight:700;color:#5a716b;margin:14px 0 7px}
+.goal-form>input,.goal-fields input{display:block;width:100%;border:1px solid #dce8e3;border-radius:8px;padding:11px 12px;outline-color:#15988c;font-size:12px;color:#38534d;background:#fff;margin-top:6px}
+.goal-form-heading{display:flex;align-items:center;justify-content:space-between;margin-top:22px;color:#49635b;font-size:12px}
+.goal-sum{font-size:11px;color:#bb765f;font-weight:800}.goal-sum.valid{color:#168878}
+.goal-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.goal-help{font-size:10px;line-height:1.55;color:#8b9b95;margin:12px 0}
+.goal-form>.primary-btn{margin-top:8px}
+.goal-nutrient{margin:14px 0}
+.weekly-panel{overflow:hidden}
+.weekly-table-wrap{width:100%;overflow-x:auto}
+.weekly-table{width:100%;border-collapse:collapse;min-width:620px}
+.weekly-table th,.weekly-table td{padding:12px 10px;text-align:right;border-bottom:1px solid #edf2ef;font-size:11px;color:#60756e;white-space:nowrap}
+.weekly-table th:first-child,.weekly-table td:first-child{text-align:left}
+.weekly-table th{font-size:10px;color:#91a19b;font-weight:700}
+.weekly-table .weekly-total td{font-weight:800;color:#31584f;background:#f5faf8}
+@media(max-width:600px){.goal-fields{grid-template-columns:1fr}.goal-fields label{margin:8px 0}.goal-form-heading{margin-top:18px}}
