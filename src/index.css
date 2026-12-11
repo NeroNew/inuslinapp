@@ -65,3 +65,34 @@
 .weekly-table th{font-size:10px;color:#91a19b;font-weight:700}
 .weekly-table .weekly-total td{font-weight:800;color:#31584f;background:#f5faf8}
 @media(max-width:600px){.goal-fields{grid-template-columns:1fr}.goal-fields label{margin:8px 0}.goal-form-heading{margin-top:18px}}
+
+/* Recipe builder */
+.recipes-area{display:grid;gap:16px}
+.recipes-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.recipes-toolbar h2{font-size:17px;margin:0;color:#304e48}.recipes-toolbar p{font-size:11px;color:#91a19b;margin:5px 0 0}
+.recipe-list{display:grid;gap:12px}
+.recipe-card{padding:18px}
+.recipe-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.recipe-title-button{display:flex;align-items:center;gap:12px;min-width:0;text-align:left;background:none;border:0;color:#3d7469;cursor:pointer}
+.recipe-title-button span{display:grid;gap:4px;min-width:0}
+.recipe-title-button strong{font-size:13px;color:#38564f;overflow-wrap:anywhere}
+.recipe-title-button small{font-size:10px;color:#8c9d96}
+.recipe-empty{display:grid;justify-items:center;text-align:center;padding:35px 20px;color:#72958a;gap:10px}
+.recipe-empty strong{color:#405c54}.recipe-empty p{font-size:11px;color:#91a19b;margin:0 0 8px}
+.recipe-modal{max-width:720px;max-height:90vh;overflow-y:auto}
+.recipe-ingredients{display:grid;gap:7px;margin:10px 0}
+.recipe-steps{display:grid;gap:9px;margin:18px 0}
+.recipe-step{display:grid;grid-template-columns:20px minmax(0,1fr) 34px;gap:8px;align-items:start}
+.recipe-step>span{padding-top:10px;font-size:11px;color:#78958a;font-weight:800}
+.recipe-step textarea,.recipe-modal textarea{width:100%;border:1px solid #dce8e3;border-radius:8px;padding:10px;font:inherit;font-size:12px;resize:vertical;outline-color:#15988c}
+.recipe-totals{margin-top:16px}
+.recipe-totals>p{font-size:10px;line-height:1.5;color:#82948d;margin:12px 0 0}
+.recipe-details{border-top:1px solid #edf2ef;margin-top:14px;padding-top:12px;display:grid;gap:8px}
+.recipe-details h3{font-size:11px;color:#537269;margin:8px 0 2px}
+.recipe-detail-line{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:#71867f}
+.recipe-detail-step{font-size:11px;line-height:1.5;color:#71867f;margin:0}
+.recipe-detail-step b{color:#3f766a;margin-right:5px}
+.recipe-nutrition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.recipe-nutrition-grid span{display:flex;justify-content:space-between;gap:8px;background:#f5faf8;border-radius:7px;padding:9px;font-size:10px;color:#71867f}
+.recipe-nutrition-grid b{color:#3d5d54;white-space:nowrap}
+@media(max-width:600px){.recipes-toolbar{align-items:flex-start;flex-direction:column}.recipe-modal{width:calc(100vw - 20px);padding:18px}.recipe-nutrition-grid{grid-template-columns:1fr}}
