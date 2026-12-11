@@ -34,7 +34,7 @@ function mapProduct(p:OFFProduct, barcode:string):ImportedFood|null {
   fat_g:num(n[`fat_${suffix}`])??0,saturated_fat_g:num(n[`saturated-fat_${suffix}`]),
   carbohydrates_g:num(n[`carbohydrates_${suffix}`])??0,sugars_g:num(n[`sugars_${suffix}`])??0,
   fiber_g:num(n[`fiber_${suffix}`])??0,protein_g:num(n[`proteins_${suffix}`])??0,
-  salt_g:num(n[`salt_${suffix}`]),ingredients_text:p.ingredients_text_de||p.ingredients_text||null,
+  salt_g:num(n[`salt_${suffix}`])??(num(n[`sodium_${suffix}`])===null?null:(num(n[`sodium_${suffix}`]) as number)*2.5),ingredients_text:p.ingredients_text_de||p.ingredients_text||null,
   image_url:p.image_front_url||p.image_url||null,source_product_url:`https://world.openfoodfacts.org/product/${barcode}`}
 }
 export default function OpenFoodFacts({onSelect}:Props){
