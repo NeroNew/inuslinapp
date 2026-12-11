@@ -3,6 +3,8 @@ import type { FormEvent } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { Apple, Edit2, Plus, Search, Trash2, X } from 'lucide-react'
 import OpenFoodFacts, { type ImportedFood } from './OpenFoodFacts'
+import ConfirmDialog from './ConfirmDialog'
+import { Download, Upload } from 'lucide-react'
 
 type Food = {
   id: string; name: string; brand: string | null; serving_basis: '100g' | '100ml'
@@ -28,6 +30,9 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
   const [error,setError] = useState('')
   const [notice,setNotice] = useState('')
   const [pendingImport,setPendingImport] = useState<ImportedFood|null>(null)
+  const [deleteTarget,setDeleteTarget] = useState<Food|null>(null)
+  const [importBusy,setImportBusy] = useState(false)
+  const fileInput = useState<HTMLInputElement|null>(null)[0]
 
   async function load() {
     setLoading(true); setError('')
@@ -66,16 +71,18 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
     setBusy(false);setShowForm(false);setNotice(editing?'Lebensmittel aktualisiert.':pendingImport?'Open-Food-Facts-Produkt geprüft und gespeichert.':'Lebensmittel gespeichert.');setPendingImport(null);await load()
   }
   async function remove(food:Food){
-    if(!window.confirm('Dieses Lebensmittel wirklich löschen? Bereits gespeicherte Mahlzeiten behalten ihre Nährwert-Snapshots.')) return
     const {error}=await supabase.from('foods').delete().eq('id',food.id).eq('owner_id',userId)
     if(error)setError('Löschen fehlgeschlagen: '+error.message);else{setNotice('Lebensmittel gelöscht.');await load()}
+    setDeleteTarget(null)
   }
+  function exportFoods(){const payload={format:'NutriBalance-FoodLibrary',version:1,exportedAt:new Date().toISOString(),foods};const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='nutribalance-lebensmittel.json';a.click();URL.revokeObjectURL(url)}
+  async function importFoods(file:File){setError('');setNotice('');setImportBusy(true);try{const parsed=JSON.parse(await file.text());const rows=Array.isArray(parsed)?parsed:parsed.foods;if(!Array.isArray(rows))throw new Error('Die Datei enthält keine gültige Lebensmittelliste.');const existingKeys=new Set(foods.map(f=>(f.name+'|'+(f.brand??'')).toLowerCase()));const valid=rows.filter((f:any)=>f&&typeof f.name==='string'&&f.name.trim()&&['100g','100ml'].includes(f.serving_basis)&&!existingKeys.has((f.name+'|'+(f.brand??'')).toLowerCase()));if(!valid.length){setNotice('Keine neuen Lebensmittel zum Importieren gefunden.');return}const payload=valid.map((f:any)=>({owner_id:userId,name:f.name.trim(),brand:f.brand??null,serving_basis:f.serving_basis,energy_kcal:f.energy_kcal==null?null:Number(f.energy_kcal),carbohydrates_g:Number(f.carbohydrates_g??0),sugars_g:Number(f.sugars_g??0),fiber_g:Number(f.fiber_g??0),protein_g:Number(f.protein_g??0),fat_g:Number(f.fat_g??0),saturated_fat_g:f.saturated_fat_g==null?null:Number(f.saturated_fat_g),salt_g:f.salt_g==null?null:Number(f.salt_g),source:'manual'}));if(payload.some((f:any)=>Object.values(f).some(v=>typeof v==='number'&&(!Number.isFinite(v)||v<0))))throw new Error('Die Datei enthält ungültige Nährwerte.');const {error}=await supabase.from('foods').insert(payload);if(error)throw new Error(error.message);setNotice(valid.length+' Lebensmittel importiert. Bereits vorhandene Namen/Marken wurden übersprungen.');await load()}catch(e){setError('Import fehlgeschlagen: '+(e instanceof Error?e.message:'Ungültige Datei'))}finally{setImportBusy(false)}}
   return <div className="food-manager">
     <OpenFoodFacts onSelect={importFood} />
-    <div className="food-toolbar"><div className="food-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Lebensmittel oder Marke suchen …"/></div><button className="primary-btn" onClick={openNew}><Plus size={17}/> Lebensmittel anlegen</button></div>
+    <div className="food-toolbar"><div className="food-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Lebensmittel oder Marke suchen …"/></div><div className="food-library-actions"><button className="secondary-btn" onClick={exportFoods} disabled={!foods.length}><Download size={15}/> Exportieren</button><label className="secondary-btn import-file-btn"><Upload size={15}/> Importieren<input type="file" accept="application/json,.json" onChange={e=>{const f=e.target.files?.[0];if(f)importFoods(f);e.currentTarget.value=''}} disabled={importBusy}/></label><button className="primary-btn" onClick={openNew}><Plus size={17}/> Lebensmittel anlegen</button></div></div>
     {error&&<div className="form-error">{error}</div>}{notice&&<div className="form-success">{notice}</div>}
     {loading?<div className="panel empty">Lebensmittel werden geladen …</div>:filtered.length===0?<div className="panel food-empty"><div className="placeholder-icon"><Apple/></div><h2>{search?'Nichts gefunden':'Noch keine eigenen Lebensmittel'}</h2><p>{search?'Versuche einen anderen Suchbegriff.':'Lege dein erstes Lebensmittel mit den Nährwerten pro 100 g bzw. 100 ml an.'}</p><button className="primary-btn" onClick={openNew}><Plus size={16}/> Lebensmittel anlegen</button></div>:
-      <div className="food-list">{filtered.map(food=><article className="panel food-card" key={food.id}><div className="food-card-main"><div className="food-symbol"><Apple size={19}/></div><div className="food-card-title"><strong>{food.name}</strong><small>{food.brand||'Eigenes Lebensmittel'} · pro {food.serving_basis==='100ml'?'100 ml':'100 g'}</small><div className="food-nutrients"><span>{food.energy_kcal??'–'} kcal</span><span>KH {food.carbohydrates_g} g</span><span>Zucker {food.sugars_g} g</span><span>Ballaststoffe {food.fiber_g} g</span><span>Eiweiß {food.protein_g} g</span><span>Fett {food.fat_g} g</span></div></div></div><div className="food-card-actions"><button className="secondary-btn" onClick={()=>onAddToMeal(food)}>Zur Mahlzeit</button><button className="icon-btn" onClick={()=>openEdit(food)} aria-label="Bearbeiten"><Edit2 size={16}/></button><button className="icon-btn danger" onClick={()=>remove(food)} aria-label="Löschen"><Trash2 size={16}/></button></div></article>)}</div>}
+      <div className="food-list">{filtered.map(food=><article className="panel food-card" key={food.id}><div className="food-card-main"><div className="food-symbol"><Apple size={19}/></div><div className="food-card-title"><strong>{food.name}</strong><small>{food.brand||'Eigenes Lebensmittel'} · pro {food.serving_basis==='100ml'?'100 ml':'100 g'}</small><div className="food-nutrients"><span>{food.energy_kcal??'–'} kcal</span><span>KH {food.carbohydrates_g} g</span><span>Zucker {food.sugars_g} g</span><span>Ballaststoffe {food.fiber_g} g</span><span>Eiweiß {food.protein_g} g</span><span>Fett {food.fat_g} g</span></div></div></div><div className="food-card-actions"><button className="secondary-btn" onClick={()=>onAddToMeal(food)}>Zur Mahlzeit</button><button className="icon-btn" onClick={()=>openEdit(food)} aria-label="Bearbeiten"><Edit2 size={16}/></button><button className="icon-btn danger" onClick={()=>setDeleteTarget(food)} aria-label="Löschen"><Trash2 size={16}/></button></div></article>)}</div>}
     {showForm&&<div className="modal-backdrop" onClick={()=>{setShowForm(false);setPendingImport(null)}}><div className="modal food-modal" onClick={e=>e.stopPropagation()}><button className="modal-close" onClick={()=>{setShowForm(false);setPendingImport(null)}}><X/></button><div className="eyebrow">LEBENSMITTEL</div><h2>{editing?'Lebensmittel bearbeiten':pendingImport?'Produktdaten prüfen':'Lebensmittel anlegen'}</h2><p>{pendingImport?'Die Werte stammen aus Open Food Facts. Bitte prüfe sie anhand der Verpackung, bevor du sie speicherst.':'Trage die Angaben vom Etikett ein. Nährwerte beziehen sich auf die gewählte Basis.'}</p>{pendingImport?.image_url&&<img className="import-preview" src={pendingImport.image_url} alt="Produktverpackung"/>}{pendingImport&&<div className="off-source-note">Quelle: Open Food Facts · Barcode {pendingImport.barcode}</div>}<form onSubmit={save}>
       <label>Name</label><input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})} placeholder="z. B. Haferflocken"/>
       <label>Marke (optional)</label><input value={form.brand} onChange={e=>setForm({...form,brand:e.target.value})} placeholder="Hersteller oder Marke"/>
@@ -84,5 +91,6 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
       {error&&<div className="form-error">{error}</div>}
       <div className="modal-actions"><button type="button" className="secondary-btn" onClick={()=>{setShowForm(false);setPendingImport(null)}}>Abbrechen</button><button className="primary-btn" disabled={busy}>{busy?'Wird gespeichert …':pendingImport?'Prüfen und speichern':'Speichern'}</button></div>
     </form></div></div>}
+    {deleteTarget&&<ConfirmDialog message={'„'+deleteTarget.name+'“ wirklich löschen? Bereits gespeicherte Mahlzeiten behalten ihre Nährwert-Snapshots.'} onCancel={()=>setDeleteTarget(null)} onConfirm={()=>remove(deleteTarget)}/>}
   </div>
 }
