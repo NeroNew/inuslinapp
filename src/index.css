@@ -114,3 +114,16 @@
 .confirm-modal .modal-actions{justify-content:center}
 .confirm-danger{background:#bd705f!important;border-color:#bd705f!important}
 @media(max-width:700px){.recipe-search-row{align-items:stretch;flex-direction:column}.recipe-search-row>.secondary-btn{width:100%;justify-content:center}.food-library-actions{width:100%;flex-wrap:wrap}.food-library-actions .primary-btn{width:100%;justify-content:center}}
+
+
+/* Notes attached to individual recipe ingredients */
+.ingredient-note-btn{flex:none;color:#829991}
+.ingredient-note-btn.has-note{color:#078b80;background:#eff9f5;border-color:#cfe9df}
+.selected-food-name .ingredient-note-text{display:block;margin-top:5px;color:#64877b;font-size:10px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.ingredient-note-modal{max-width:460px}
+.ingredient-note-modal p{font-size:11px;line-height:1.55;color:#82948d;margin:8px 0 14px}
+.ingredient-note-modal textarea{width:100%;border:1px solid #dce8e3;border-radius:8px;padding:11px;resize:vertical;font:inherit;font-size:12px;outline-color:#15988c}
+.recipe-detail-ingredient{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;width:100%}
+.recipe-detail-ingredient>span{display:grid;gap:4px}
+.recipe-detail-ingredient small{font-size:10px;color:#8b9b95;white-space:pre-wrap;overflow-wrap:anywhere}
+.recipe-detail-ingredient strong{white-space:nowrap}
