@@ -67,7 +67,13 @@ export default function AuthScreen({ supabase }: { supabase: SupabaseClient }) {
       <form onSubmit={submit} className="auth-form">
         <label htmlFor="auth-email">E-Mail-Adresse</label>
         <div className="auth-input"><Mail size={17}/><input id="auth-email" type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="name@beispiel.de"/></div>
-        {mode === 'login' && <label className="remember-email"><input type="checkbox" checked={rememberEmail} onChange={e => setRememberEmail(e.target.checked)}/><span>E-Mail speichern</span></label>}
+        {mode === 'login' && <label className="remember-email"><input type="checkbox" checked={rememberEmail} onChange={e => {
+          const checked = e.target.checked
+          setRememberEmail(checked)
+          if (!checked) {
+            try { localStorage.removeItem('nutribalance_saved_email') } catch { /* Optional browser storage. */ }
+          }
+        }}/><span>E-Mail speichern</span></label>}
         {mode !== 'forgot' && <>
           <label htmlFor="auth-password">Passwort</label>
           <div className="auth-input"><Lock size={17}/><input id="auth-password" type={showPassword ? 'text' : 'password'} autoComplete={mode === 'register' ? 'new-password' : 'off'} required value={password} onChange={e => setPassword(e.target.value)} placeholder="Dein Passwort"/><button type="button" className="password-eye" onClick={() => setShowPassword(!showPassword)} aria-label="Passwort anzeigen"><>{showPassword ? <EyeOff size={17}/> : <Eye size={17}/>}</></button></div>
