@@ -10,7 +10,7 @@ const checks = [
   { label: 'Mindestens eine Zahl', test: (v: string) => /[0-9]/.test(v) },
 ]
 
-export default function AccountSettings({ supabase, email }: { supabase: SupabaseClient; email: string }) {
+export default function AccountSettings({ supabase, email, recoveryMode = false }: { supabase: SupabaseClient; email: string; recoveryMode?: boolean }) {
   const [current, setCurrent] = useState('')
   const [next, setNext] = useState('')
   const [confirm, setConfirm] = useState('')
@@ -21,12 +21,15 @@ export default function AccountSettings({ supabase, email }: { supabase: Supabas
 
   async function changePassword(event: FormEvent) {
     event.preventDefault(); setError(''); setSuccess('')
+    if (!recoveryMode && !current) return setError('Bitte gib dein aktuelles Passwort ein.')
     if (!valid) return setError('Das neue Passwort erfüllt noch nicht alle Anforderungen.')
     if (next !== confirm) return setError('Die neuen Passwörter stimmen nicht überein.')
     setBusy(true)
     try {
-      const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: current })
-      if (verifyError) throw new Error('Das aktuelle Passwort ist nicht korrekt.')
+      if (!recoveryMode) {
+        const { error: verifyError } = await supabase.auth.signInWithPassword({ email, password: current })
+        if (verifyError) throw new Error('Das aktuelle Passwort ist nicht korrekt.')
+      }
       const { error: updateError } = await supabase.auth.updateUser({ password: next })
       if (updateError) throw updateError
       setCurrent(''); setNext(''); setConfirm('')
@@ -45,12 +48,12 @@ export default function AccountSettings({ supabase, email }: { supabase: Supabas
     <section className="panel settings-panel"><div className="settings-title"><div className="settings-icon"><ShieldCheck/></div><div><h2>Kontosicherheit</h2><p>Deine Anmeldung und dein Passwort</p></div></div><div className="account-email"><span>Angemeldet als</span><strong>{email}</strong></div>
       <form onSubmit={changePassword} className="password-change-form">
         <h3>Passwort ändern</h3>
-        <label htmlFor="current-password">Aktuelles Passwort</label><div className="auth-input"><Lock size={17}/><input id="current-password" type="password" autoComplete="current-password" required value={current} onChange={e => setCurrent(e.target.value)} placeholder="Aktuelles Passwort"/></div>
+        {!recoveryMode && <><label htmlFor="current-password">Aktuelles Passwort</label><div className="auth-input"><Lock size={17}/><input id="current-password" type="password" autoComplete="current-password" required value={current} onChange={e => setCurrent(e.target.value)} placeholder="Aktuelles Passwort"/></div></>}
         <label htmlFor="new-password">Neues Passwort</label><div className="auth-input"><Lock size={17}/><input id="new-password" type="password" autoComplete="new-password" required value={next} onChange={e => setNext(e.target.value)} placeholder="Neues Passwort"/></div>
         <div className="password-rules"><strong>Das neue Passwort muss enthalten:</strong>{checks.map(rule => <div key={rule.label} className={rule.test(next) ? 'rule valid' : 'rule'}>{rule.test(next) ? <Check size={14}/> : <span className="rule-empty"/>}{rule.label}</div>)}</div>
         <label htmlFor="confirm-new-password">Neues Passwort wiederholen</label><div className="auth-input"><Lock size={17}/><input id="confirm-new-password" type="password" autoComplete="new-password" required value={confirm} onChange={e => setConfirm(e.target.value)} placeholder="Neues Passwort wiederholen"/>{confirm && <span className={next === confirm ? 'match-ok' : 'match-no'}>{next === confirm ? <Check size={16}/> : <X size={16}/>}</span>}</div>
-        {error && <div className="form-error">{error}</div>}{success && <div className="form-success">{success}</div>}
-        <button className="primary-btn" disabled={busy || !current || !valid || next !== confirm}>{busy ? 'Wird gespeichert …' : 'Passwort aktualisieren'}</button>
+        {recoveryMode && <div className="form-success">Du bist über den Wiederherstellungslink hier. Lege jetzt ein neues Passwort fest.</div>}{error && <div className="form-error">{error}</div>}{success && <div className="form-success">{success}</div>}
+        <button className="primary-btn" disabled={busy || (!recoveryMode && !current) || !valid || next !== confirm}>{busy ? 'Wird gespeichert …' : 'Passwort aktualisieren'}</button>
       </form>
     </section>
     <section className="panel logout-panel"><div><strong>Bei NutriBalance abmelden</strong><p>Deine Daten bleiben in deinem Konto gespeichert.</p></div><button className="secondary-btn" onClick={logout}><LogOut size={16}/> Abmelden</button></section>
