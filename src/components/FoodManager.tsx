@@ -56,7 +56,7 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
     const numeric = (v:string) => v.trim()===''?null:Number(v.replace(',','.'))
     const vals = fields.map(([key])=>[key,numeric(form[key as keyof typeof form] as string)] as const)
     if(vals.some(([,v])=>v!==null&&(!Number.isFinite(v)||v<0))){setError('Bitte prüfe die Nährwerte. Sie müssen Zahlen ab 0 sein.');return}
-    const payload:any={owner_id:userId,name:form.name.trim(),brand:form.brand.trim()||null,source:pendingImport?'open_food_facts':'manual',serving_basis:form.serving_basis,ingredients_text:pendingImport?.ingredients_text??null,image_url:pendingImport?.image_url??null,source_product_url:pendingImport?.source_product_url??null}
+    const payload:any={owner_id:userId,name:form.name.trim(),brand:form.brand.trim()||null,source:pendingImport?'open_food_facts':editing?.source??'manual',serving_basis:form.serving_basis,ingredients_text:pendingImport?.ingredients_text??editing?.ingredients_text??null,image_url:pendingImport?.image_url??editing?.image_url??null,source_product_url:pendingImport?.source_product_url??editing?.source_product_url??null}
     for(const [key,value] of vals) payload[key]=value
     setBusy(true)
     let savedFoodId:string|undefined
@@ -81,7 +81,7 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
       <label>Angaben beziehen sich auf</label><select value={form.serving_basis} onChange={e=>setForm({...form,serving_basis:e.target.value as '100g'|'100ml'})}><option value="100g">100 g</option><option value="100ml">100 ml</option></select>
       <div className="food-field-grid">{fields.map(([key,label,unit])=><div key={key}><label>{label} ({unit})</label><input type="number" min="0" step="any" value={form[key as keyof typeof form] as string} onChange={e=>setForm({...form,[key]:e.target.value})} placeholder="0"/></div>)}</div>
       {error&&<div className="form-error">{error}</div>}
-      <div className="modal-actions"><button type="button" className="secondary-btn" onClick={()=>setShowForm(false);setPendingImport(null)}>Abbrechen</button><button className="primary-btn" disabled={busy}>{busy?'Wird gespeichert …':pendingImport?'Prüfen und speichern':'Speichern'}</button></div>
+      <div className="modal-actions"><button type="button" className="secondary-btn" onClick={()=>{setShowForm(false);setPendingImport(null)}}>Abbrechen</button><button className="primary-btn" disabled={busy}>{busy?'Wird gespeichert …':pendingImport?'Prüfen und speichern':'Speichern'}</button></div>
     </form></div></div>}
   </div>
 }
