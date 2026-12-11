@@ -8,7 +8,7 @@ type Line={food:Food;amount:string}
 type ExistingMeal={id:string;title:string|null;meal_type:string;eaten_at:string}
 const mealTypes=[['breakfast','Frühstück'],['lunch','Mittagessen'],['dinner','Abendessen'],['snack','Snack']] as const
 const fmt=(n:number)=>new Intl.NumberFormat('de-DE',{maximumFractionDigits:1}).format(n)
-export default function MealComposer({supabase,userId,initialFood,initialMeal,onClose,onSaved}:{supabase:SupabaseClient;userId:string;initialFood?:Food|null;initialMeal?:ExistingMeal|null;onClose:()=>void;onSaved:()=>void}){
+export default function MealComposer({supabase,userId,initialFood,initialMeal,portionGrams,onClose,onSaved}:{supabase:SupabaseClient;userId:string;initialFood?:Food|null;initialMeal?:ExistingMeal|null;portionGrams?:number;onClose:()=>void;onSaved:()=>void}){
  const [foods,setFoods]=useState<Food[]>([]),[query,setQuery]=useState(''),[selected,setSelected]=useState<Line[]>([]),[title,setTitle]=useState(''),[type,setType]=useState('snack'),[eatenAt,setEatenAt]=useState(()=>new Date().toISOString().slice(0,16)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[oldEntryIds,setOldEntryIds]=useState<string[]>([])
  useEffect(()=>{supabase.from('foods').select('id,name,brand,serving_basis,energy_kcal,carbohydrates_g,sugars_g,fiber_g,protein_g,fat_g').order('name').then(({data})=>setFoods((data??[]) as Food[]))},[supabase])
  useEffect(()=>{if(initialFood&&!initialMeal){setSelected([{food:initialFood,amount:initialFood.id.startsWith('recipe:')?String(portionGrams??'') : ''}]);setTitle(initialFood.name)}},[initialFood,initialMeal])
