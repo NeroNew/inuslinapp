@@ -15,4 +15,5 @@ export interface Meal {
   time: string
   type: MealType
   nutrition: Nutrition
+  items?: { name: string; amount: number; unit: 'g' | 'ml' }[]
 }
