@@ -26,6 +26,7 @@ function App() {
   const [page, setPage] = useState<Page>('Übersicht')
   const [meals, setMeals] = useState<Meal[]>([])
   const [showComposer, setShowComposer] = useState(false)
+  const [editingMeal, setEditingMeal] = useState<Meal | null>(null)
   const [quickAddFood, setQuickAddFood] = useState<any>(null)
   const [mealError, setMealError] = useState('')
   const [search, setSearch] = useState('')
@@ -56,13 +57,12 @@ function App() {
       start.setHours(0, 0, 0, 0)
       const end = new Date(start)
       end.setDate(end.getDate() + 1)
-      const { data, error } = await supabase!
+      let query = supabase!
         .from('meals')
         .select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,amount_value,amount_unit,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)')
         .eq('owner_id', session!.user.id)
-        .gte('eaten_at', start.toISOString())
-        .lt('eaten_at', end.toISOString())
-        .order('eaten_at', { ascending: true })
+      if (page !== 'Tagebuch') query = query.gte('eaten_at', start.toISOString()).lt('eaten_at', end.toISOString())
+      const { data, error } = await query.order('eaten_at', { ascending: page === 'Tagebuch' ? false : true })
       if (cancelled) return
       if (error) {
         setMealError('Mahlzeiten konnten nicht geladen werden: ' + error.message)
@@ -74,6 +74,8 @@ function App() {
           return {
             id: row.id,
             name: row.title || 'Mahlzeit',
+            eatenAt: row.eaten_at,
+            mealType: row.meal_type,
             time: new Date(row.eaten_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
             type: labels[row.meal_type] ?? 'Snack',
             items: entries.map((entry: any) => ({ name: entry.food_name_snapshot, amount: Number(entry.amount_value ?? entry.amount_g ?? 0), unit: entry.amount_unit === 'ml' ? 'ml' as const : 'g' as const })),
@@ -93,7 +95,7 @@ function App() {
     }
     loadMeals()
     return () => { cancelled = true }
-  }, [session])
+  }, [session, page])
 
   if (authLoading) return <div className="auth-loading">NutriBalance wird geladen …</div>
   if (isSupabaseConfigured && supabase && !session) return <AuthScreen supabase={supabase}/>
@@ -115,6 +117,7 @@ function App() {
         {mealError && page !== 'Einstellungen' && <div className="form-error meal-error">{mealError}</div>}{page === 'Lebensmittel' && supabase && session ? <FoodManager supabase={supabase} userId={session.user.id} onAddToMeal={food=>{setQuickAddFood(food);setShowComposer(true)}}/> : page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} recoveryMode={recoveryMode}/> : <>
         {!isSupabaseConfigured && <div className="notice"><span className="notice-dot"/> <span><strong>Lokaler Vorschaumodus</strong> – Beispieldaten werden nur in dieser Sitzung gehalten. Supabase ist noch nicht verbunden.</span></div>}
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
+          {page === 'Tagebuch' && <section className="panel diary-heading"><div className="panel-heading"><div><h2>Alle gespeicherten Mahlzeiten</h2><p>Neueste Einträge zuerst</p></div><span className="soft-tag">Tagebuch</span></div></section>}
           <section className="stats-grid">
             <Stat icon={Utensils} label="Energie" value={fmt(total('kcal'))} unit="kcal" note="heute erfasst" tint="mint"/>
             <Stat icon={ClipboardList} label="Kohlenhydrate" value={fmt(total('carbohydrates'))} unit="g" note="heute erfasst" tint="blue"/>
@@ -122,7 +125,7 @@ function App() {
             <Stat icon={Leaf} label="Ballaststoffe" value={fmt(total('fiber'))} unit="g" note="heute erfasst" tint="lilac"/>
           </section>
           <div className="content-grid"><section className="panel meals-panel"><div className="panel-heading"><div><h2>Deine Mahlzeiten</h2><p>Was heute auf deinem Teller war</p></div><button className="text-btn" onClick={() => setPage('Tagebuch')}>Alle ansehen →</button></div>
-            {mealsLoading ? <div className="empty">Mahlzeiten werden geladen …</div> : meals.length ? meals.map(m => <div className="meal-row" key={m.id}><div className="meal-symbol">{m.type === 'Frühstück' ? <Coffee/> : m.type === 'Mittagessen' ? <Utensils/> : <Apple/>}</div><div className="meal-info"><strong>{m.name}</strong><small>{m.type} · {m.time}</small>{m.items?.length ? <small className="meal-items">{m.items.map(item => `${item.name} (${fmt(item.amount)} ${item.unit})`).join(' · ')}</small> : null}</div><div className="meal-kcal"><strong>{m.nutrition.kcal} kcal</strong><small>{m.nutrition.carbohydrates} g Kohlenhydrate</small></div></div>) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
+            {mealsLoading ? <div className="empty">Mahlzeiten werden geladen …</div> : meals.length ? meals.map(m => <div className="meal-row" key={m.id}><div className="meal-symbol">{m.type === 'Frühstück' ? <Coffee/> : m.type === 'Mittagessen' ? <Utensils/> : <Apple/>}</div><div className="meal-info"><strong>{m.name}</strong><small>{m.type} · {m.time}</small>{m.items?.length ? <small className="meal-items">{m.items.map(item => `${item.name} (${fmt(item.amount)} ${item.unit})`).join(' · ')}</small> : null}</div><div className="meal-kcal"><strong>{fmt(m.nutrition.kcal)} kcal</strong><small>{fmt(m.nutrition.carbohydrates)} g Kohlenhydrate</small></div><div className="meal-row-actions"><button className="icon-btn" title="Mahlzeit bearbeiten" onClick={() => {setEditingMeal(m);setShowComposer(true)}}><span>✎</span></button><button className="icon-btn danger" title="Mahlzeit löschen" onClick={async () => {if(!window.confirm('Diese Mahlzeit wirklich löschen?'))return;const {error}=await supabase!.from('meals').delete().eq('id',m.id).eq('owner_id',session!.user.id);if(error)setMealError('Mahlzeit konnte nicht gelöscht werden: '+error.message);else setMeals(current=>current.filter(item=>item.id!==m.id))}}><span>×</span></button></div></div>) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
             <button className="add-dashed" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={17}/> Weitere Mahlzeit eintragen</button>
           </section>
           <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>Aufnahme heute</p></div><span className="soft-tag">Heute</span></div>
@@ -134,7 +137,7 @@ function App() {
         </>}
       </div>
     </main>
-    {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={quickAddFood} onClose={()=>{setShowComposer(false);setQuickAddFood(null)}} onSaved={()=>{setMealError('');setMealsLoading(true);const start=new Date();start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);supabase!.from('meals').select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,amount_value,amount_unit,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)').eq('owner_id',session.user.id).gte('eaten_at',start.toISOString()).lt('eaten_at',end.toISOString()).order('eaten_at',{ascending:true}).then(({data,error})=>{if(error)setMealError('Mahlzeiten konnten nicht aktualisiert werden: '+error.message);else{const labels:Record<string,Meal['type']>={breakfast:'Frühstück',lunch:'Mittagessen',dinner:'Abendessen',snack:'Snack',other:'Snack'};setMeals((data??[]).map((row:any)=>{const entries=row.meal_entries??[];const total=(key:string)=>entries.reduce((sum:number,e:any)=>sum+Number(e[key]??0),0);return{id:row.id,name:row.title||'Mahlzeit',time:new Date(row.eaten_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),type:labels[row.meal_type]??'Snack',items:entries.map((entry:any)=>({name:entry.food_name_snapshot,amount:Number(entry.amount_value??entry.amount_g??0),unit:entry.amount_unit==='ml'?'ml' as const:'g' as const})),nutrition:{kcal:total('energy_kcal_snapshot'),carbohydrates:total('carbohydrates_g_snapshot'),sugar:total('sugars_g_snapshot'),fiber:total('fiber_g_snapshot'),protein:total('protein_g_snapshot'),fat:total('fat_g_snapshot')}}}))}setMealsLoading(false)})}}/>}
+    {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={editingMeal ? null : quickAddFood} initialMeal={editingMeal ? {id:editingMeal.id,title:editingMeal.name,meal_type:editingMeal.mealType??'snack',eaten_at:editingMeal.eatenAt??new Date().toISOString()} : null} onClose={()=>{setShowComposer(false);setQuickAddFood(null);setEditingMeal(null)}} onSaved={()=>{setMealError('');setMealsLoading(true);const start=new Date();start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);supabase!.from('meals').select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,amount_value,amount_unit,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)').eq('owner_id',session.user.id).gte('eaten_at',start.toISOString()).lt('eaten_at',end.toISOString()).order('eaten_at',{ascending:true}).then(({data,error})=>{if(error)setMealError('Mahlzeiten konnten nicht aktualisiert werden: '+error.message);else{const labels:Record<string,Meal['type']>={breakfast:'Frühstück',lunch:'Mittagessen',dinner:'Abendessen',snack:'Snack',other:'Snack'};setMeals((data??[]).map((row:any)=>{const entries=row.meal_entries??[];const total=(key:string)=>entries.reduce((sum:number,e:any)=>sum+Number(e[key]??0),0);return{id:row.id,name:row.title||'Mahlzeit',time:new Date(row.eaten_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),type:labels[row.meal_type]??'Snack',items:entries.map((entry:any)=>({name:entry.food_name_snapshot,amount:Number(entry.amount_value??entry.amount_g??0),unit:entry.amount_unit==='ml'?'ml' as const:'g' as const})),nutrition:{kcal:total('energy_kcal_snapshot'),carbohydrates:total('carbohydrates_g_snapshot'),sugar:total('sugars_g_snapshot'),fiber:total('fiber_g_snapshot'),protein:total('protein_g_snapshot'),fat:total('fat_g_snapshot')}}}))}setMealsLoading(false)})}}/>}
 
   </div>
 }
