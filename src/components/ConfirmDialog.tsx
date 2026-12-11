@@ -1,0 +1,4 @@
+import { AlertTriangle } from 'lucide-react'
+export default function ConfirmDialog({title='Bist du sicher?',message,confirmLabel='Löschen',onConfirm,onCancel,busy=false}:{title?:string;message:string;confirmLabel?:string;onConfirm:()=>void;onCancel:()=>void;busy?:boolean}){
+ return <div className="modal-backdrop" onClick={onCancel}><div className="modal confirm-modal" role="dialog" aria-modal="true" onClick={e=>e.stopPropagation()}><div className="confirm-icon"><AlertTriangle size={22}/></div><h2>{title}</h2><p>{message}</p><div className="modal-actions"><button className="secondary-btn" onClick={onCancel} disabled={busy}>Abbrechen</button><button className="primary-btn confirm-danger" onClick={onConfirm} disabled={busy}>{busy?'Wird gelöscht …':confirmLabel}</button></div></div></div>
+}
