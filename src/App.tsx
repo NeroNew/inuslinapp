@@ -31,6 +31,7 @@ function App() {
   const [mealError, setMealError] = useState('')
   const [search, setSearch] = useState('')
   const [mealsLoading, setMealsLoading] = useState(false)
+  const [mealRefresh, setMealRefresh] = useState(0)
   const [mobileNav, setMobileNav] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [recoveryMode, setRecoveryMode] = useState(false)
@@ -95,7 +96,7 @@ function App() {
     }
     loadMeals()
     return () => { cancelled = true }
-  }, [session, page])
+  }, [session, page, mealRefresh])
 
   if (authLoading) return <div className="auth-loading">NutriBalance wird geladen …</div>
   if (isSupabaseConfigured && supabase && !session) return <AuthScreen supabase={supabase}/>
@@ -137,7 +138,7 @@ function App() {
         </>}
       </div>
     </main>
-    {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={editingMeal ? null : quickAddFood} initialMeal={editingMeal ? {id:editingMeal.id,title:editingMeal.name,meal_type:editingMeal.mealType??'snack',eaten_at:editingMeal.eatenAt??new Date().toISOString()} : null} onClose={()=>{setShowComposer(false);setQuickAddFood(null);setEditingMeal(null)}} onSaved={()=>{setMealError('');setMealsLoading(true);const start=new Date();start.setHours(0,0,0,0);const end=new Date(start);end.setDate(end.getDate()+1);supabase!.from('meals').select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,amount_value,amount_unit,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)').eq('owner_id',session.user.id).gte('eaten_at',start.toISOString()).lt('eaten_at',end.toISOString()).order('eaten_at',{ascending:true}).then(({data,error})=>{if(error)setMealError('Mahlzeiten konnten nicht aktualisiert werden: '+error.message);else{const labels:Record<string,Meal['type']>={breakfast:'Frühstück',lunch:'Mittagessen',dinner:'Abendessen',snack:'Snack',other:'Snack'};setMeals((data??[]).map((row:any)=>{const entries=row.meal_entries??[];const total=(key:string)=>entries.reduce((sum:number,e:any)=>sum+Number(e[key]??0),0);return{id:row.id,name:row.title||'Mahlzeit',time:new Date(row.eaten_at).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),type:labels[row.meal_type]??'Snack',items:entries.map((entry:any)=>({name:entry.food_name_snapshot,amount:Number(entry.amount_value??entry.amount_g??0),unit:entry.amount_unit==='ml'?'ml' as const:'g' as const})),nutrition:{kcal:total('energy_kcal_snapshot'),carbohydrates:total('carbohydrates_g_snapshot'),sugar:total('sugars_g_snapshot'),fiber:total('fiber_g_snapshot'),protein:total('protein_g_snapshot'),fat:total('fat_g_snapshot')}}}))}setMealsLoading(false)})}}/>}
+    {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={editingMeal ? null : quickAddFood} initialMeal={editingMeal ? {id:editingMeal.id,title:editingMeal.name,meal_type:editingMeal.mealType??'snack',eaten_at:editingMeal.eatenAt??new Date().toISOString()} : null} onClose={()=>{setShowComposer(false);setQuickAddFood(null);setEditingMeal(null)}} onSaved={()=>{setMealError('');setMealRefresh(v=>v+1);setEditingMeal(null);}}/>}
 
   </div>
 }
