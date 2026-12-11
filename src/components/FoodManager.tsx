@@ -71,6 +71,7 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
     if(error)setError('Löschen fehlgeschlagen: '+error.message);else{setNotice('Lebensmittel gelöscht.');await load()}
   }
   return <div className="food-manager">
+    <OpenFoodFacts onSelect={importFood} />
     <div className="food-toolbar"><div className="food-search"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Lebensmittel oder Marke suchen …"/></div><button className="primary-btn" onClick={openNew}><Plus size={17}/> Lebensmittel anlegen</button></div>
     {error&&<div className="form-error">{error}</div>}{notice&&<div className="form-success">{notice}</div>}
     {loading?<div className="panel empty">Lebensmittel werden geladen …</div>:filtered.length===0?<div className="panel food-empty"><div className="placeholder-icon"><Apple/></div><h2>{search?'Nichts gefunden':'Noch keine eigenen Lebensmittel'}</h2><p>{search?'Versuche einen anderen Suchbegriff.':'Lege dein erstes Lebensmittel mit den Nährwerten pro 100 g bzw. 100 ml an.'}</p><button className="primary-btn" onClick={openNew}><Plus size={16}/> Lebensmittel anlegen</button></div>:
