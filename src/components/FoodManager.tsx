@@ -32,7 +32,6 @@ export default function FoodManager({ supabase, userId, onAddToMeal }: { supabas
   const [pendingImport,setPendingImport] = useState<ImportedFood|null>(null)
   const [deleteTarget,setDeleteTarget] = useState<Food|null>(null)
   const [importBusy,setImportBusy] = useState(false)
-  const fileInput = useState<HTMLInputElement|null>(null)[0]
 
   async function load() {
     setLoading(true); setError('')
