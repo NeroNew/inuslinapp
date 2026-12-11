@@ -10,9 +10,9 @@ type Food = {
 }
 const blank = { name:'', brand:'', serving_basis:'100g' as '100g'|'100ml', energy_kcal:'', carbohydrates_g:'0', sugars_g:'0', fiber_g:'0', protein_g:'0', fat_g:'0', saturated_fat_g:'', salt_g:'' }
 const fields = [
-  ['energy_kcal','Energie','kcal'], ['carbohydrates_g','Kohlenhydrate','g'], ['sugars_g','davon Zucker','g'],
-  ['fiber_g','Ballaststoffe','g'], ['protein_g','Eiweiß','g'], ['fat_g','Fett','g'],
-  ['saturated_fat_g','davon gesättigte Fettsäuren','g'], ['salt_g','Salz','g'],
+  ['energy_kcal','Energie','kcal'], ['fat_g','Fett','g'], ['saturated_fat_g','davon gesättigte Fettsäuren','g'],
+  ['carbohydrates_g','Kohlenhydrate','g'], ['sugars_g','davon Zucker','g'], ['fiber_g','Ballaststoffe','g'],
+  ['protein_g','Eiweiß','g'], ['salt_g','Salz','g'],
 ] as const
 
 export default function FoodManager({ supabase, userId, onAddToMeal }: { supabase: SupabaseClient; userId: string; onAddToMeal: (food: Food) => void }) {
