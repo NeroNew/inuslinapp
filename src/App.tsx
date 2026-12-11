@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Activity, Apple, BookOpen, CalendarDays, ChevronDown, CircleHelp,
   ClipboardList, Coffee, Droplets, LayoutDashboard, Leaf, Plus,
-  Search, Settings, Sparkles, Utensils, X,
+  Settings, Sparkles, Utensils, X,
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import AuthScreen from './components/AuthScreen'
@@ -29,7 +29,6 @@ function App() {
   const [quickAddFood, setQuickAddFood] = useState<any>(null)
   const [mealError, setMealError] = useState('')
   const [mealsLoading, setMealsLoading] = useState(false)
-  const [search, setSearch] = useState('')
   const [mobileNav, setMobileNav] = useState(false)
   const [session, setSession] = useState<Session | null>(null)
   const [recoveryMode, setRecoveryMode] = useState(false)
@@ -58,7 +57,7 @@ function App() {
       end.setDate(end.getDate() + 1)
       const { data, error } = await supabase!
         .from('meals')
-        .select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)')
+        .select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,amount_value,amount_unit,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)')
         .eq('owner_id', session!.user.id)
         .gte('eaten_at', start.toISOString())
         .lt('eaten_at', end.toISOString())
@@ -76,6 +75,7 @@ function App() {
             name: row.title || 'Mahlzeit',
             time: new Date(row.eaten_at).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
             type: labels[row.meal_type] ?? 'Snack',
+            items: entries.map((entry: any) => ({ name: entry.food_name_snapshot, amount: Number(entry.amount_value ?? entry.amount_g ?? 0), unit: entry.amount_unit === 'ml' ? 'ml' as const : 'g' as const })),
             nutrition: {
               kcal: total('energy_kcal_snapshot'),
               carbohydrates: total('carbohydrates_g_snapshot'),
@@ -121,7 +121,7 @@ function App() {
             <Stat icon={Leaf} label="Ballaststoffe" value={fmt(total('fiber'))} unit="g" note="heute erfasst" tint="lilac"/>
           </section>
           <div className="content-grid"><section className="panel meals-panel"><div className="panel-heading"><div><h2>Deine Mahlzeiten</h2><p>Was heute auf deinem Teller war</p></div><button className="text-btn" onClick={() => setPage('Tagebuch')}>Alle ansehen →</button></div>
-            {mealsLoading ? <div className="empty">Mahlzeiten werden geladen …</div> : meals.length ? meals.map(m => <div className="meal-row" key={m.id}><div className="meal-symbol">{m.type === 'Frühstück' ? <Coffee/> : m.type === 'Mittagessen' ? <Utensils/> : <Apple/>}</div><div className="meal-info"><strong>{m.name}</strong><small>{m.type} · {m.time}</small></div><div className="meal-kcal"><strong>{m.nutrition.kcal} kcal</strong><small>{m.nutrition.carbohydrates} g Kohlenhydrate</small></div></div>) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
+            {mealsLoading ? <div className="empty">Mahlzeiten werden geladen …</div> : meals.length ? meals.map(m => <div className="meal-row" key={m.id}><div className="meal-symbol">{m.type === 'Frühstück' ? <Coffee/> : m.type === 'Mittagessen' ? <Utensils/> : <Apple/>}</div><div className="meal-info"><strong>{m.name}</strong><small>{m.type} · {m.time}</small>{m.items?.length ? <small className="meal-items">{m.items.map(item => `${item.name} (${fmt(item.amount)} ${item.unit})`).join(' · ')}</small> : null}</div><div className="meal-kcal"><strong>{m.nutrition.kcal} kcal</strong><small>{m.nutrition.carbohydrates} g Kohlenhydrate</small></div></div>) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
             <button className="add-dashed" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={17}/> Weitere Mahlzeit eintragen</button>
           </section>
           <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>Aufnahme heute</p></div><span className="soft-tag">Heute</span></div>
