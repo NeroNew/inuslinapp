@@ -140,7 +140,7 @@ function App() {
                   </div>
                 </details>) : <p className="meal-group-empty">Noch keine Mahlzeiten.</p>}
               </details>
-            })) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
+            }) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
             <button className="add-dashed" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={17}/> Weitere Mahlzeit eintragen</button>
           </section>
           <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>{page === 'Tagebuch' ? 'Aufnahme aller Einträge' : 'Aufnahme heute'}</p></div><span className="soft-tag">{page === 'Tagebuch' ? 'Gesamt' : 'Heute'}</span></div>
