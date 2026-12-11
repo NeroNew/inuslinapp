@@ -12,6 +12,8 @@ export interface Nutrition {
 export interface Meal {
   id: string
   name: string
+  eatenAt?: string
+  mealType?: string
   time: string
   type: MealType
   nutrition: Nutrition
