@@ -7,21 +7,15 @@ function json(data: unknown, status = 200) {
     headers: {
       'content-type': 'application/json; charset=utf-8',
       'cache-control': 'public, max-age=300',
-      'access-control-allow-origin': '*',
-      'access-control-allow-methods': 'GET, OPTIONS',
-      'access-control-allow-headers': 'Content-Type',
     },
   })
 }
 
-export const onRequest: PagesFunction = async ({ request }) => {
-  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: {
-    'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'GET, OPTIONS',
-    'access-control-allow-headers': 'Content-Type',
-  }})
+export const onRequest = async ({ request }: { request: Request }) => {
   if (request.method !== 'GET') return json({ error: 'Method not allowed' }, 405)
   const url = new URL(request.url)
+  const origin = request.headers.get('Origin')
+  if (origin && origin !== url.origin) return json({ error: 'Cross-origin requests are not allowed.' }, 403)
   const barcode = (url.searchParams.get('barcode') ?? '').trim()
   const search = (url.searchParams.get('search') ?? '').trim()
   if ((!barcode && !search) || (barcode && search)) return json({ error: 'Bitte genau eine Barcode- oder Suchanfrage angeben.' }, 400)
