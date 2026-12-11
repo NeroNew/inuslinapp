@@ -25,6 +25,7 @@ const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigit
 function App() {
   const [page, setPage] = useState<Page>('Übersicht')
   const [meals, setMeals] = useState<Meal[]>([])
+  const [nutritionGoal, setNutritionGoal] = useState<{energy_kcal:number;carbohydrates_pct:number;fat_pct:number;protein_pct:number}|null>(null)
   const [showComposer, setShowComposer] = useState(false)
   const [editingMeal, setEditingMeal] = useState<Meal | null>(null)
   const [quickAddFood, setQuickAddFood] = useState<any>(null)
@@ -56,7 +57,9 @@ function App() {
       setMealError('')
       const start = new Date()
       start.setHours(0, 0, 0, 0)
-      const end = new Date(start)
+      if (page === 'Auswertungen') start.setDate(start.getDate() - 6)
+      const end = new Date()
+      end.setHours(0, 0, 0, 0)
       end.setDate(end.getDate() + 1)
       let query = supabase!
         .from('meals')
@@ -98,6 +101,15 @@ function App() {
     return () => { cancelled = true }
   }, [session, page, mealRefresh])
 
+  useEffect(() => {
+    if (!supabase || !session) { setNutritionGoal(null); return }
+    let active = true
+    supabase.from('nutrition_goals').select('energy_kcal,carbohydrates_pct,fat_pct,protein_pct').eq('user_id', session.user.id).maybeSingle().then(({ data }) => {
+      if (active) setNutritionGoal(data ? { energy_kcal:Number(data.energy_kcal), carbohydrates_pct:Number(data.carbohydrates_pct), fat_pct:Number(data.fat_pct), protein_pct:Number(data.protein_pct) } : null)
+    })
+    return () => { active = false }
+  }, [session, page, mealRefresh])
+
   if (authLoading) return <div className="auth-loading">NutriBalance wird geladen …</div>
   if (isSupabaseConfigured && supabase && !session) return <AuthScreen supabase={supabase}/>
 
@@ -115,7 +127,7 @@ function App() {
       <header className="topbar"><button className="hamburger" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumb">Mein Bereich <span>/</span> <strong>{page}</strong></div><div className="top-actions"><span className="today"><CalendarDays size={16}/> Heute</span><div className="avatar">N</div></div></header>
       <div className="page-content">
         <div className="welcome-row"><div><div className="eyebrow">DEIN ERNÄHRUNGSÜBERBLICK</div><h1>{page === 'Übersicht' ? 'Guten Tag!' : page}</h1><p className="subtitle">{page === 'Übersicht' ? 'Hier ist dein Überblick über den heutigen Tag.' : page === 'Tagebuch' ? 'Alle Mahlzeiten und Einträge auf einen Blick.' : page === 'Lebensmittel' ? 'Deine Lebensmittel und ihre Nährwerte.' : page === 'Rezepte' ? 'Deine Rezepte und Zutaten.' : page === 'Einstellungen' ? 'Verwalte dein Konto und deine Sicherheit.' : 'Entwicklungen und Muster besser verstehen.'}</p></div>{(page === 'Übersicht' || page === 'Tagebuch') && <button className="primary-btn" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={18}/> Mahlzeit hinzufügen</button>}</div>
-        {mealError && page !== 'Einstellungen' && <div className="form-error meal-error">{mealError}</div>}{page === 'Lebensmittel' && supabase && session ? <FoodManager supabase={supabase} userId={session.user.id} onAddToMeal={food=>{setQuickAddFood(food);setShowComposer(true)}}/> : page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} recoveryMode={recoveryMode}/> : <>
+        {mealError && page !== 'Einstellungen' && <div className="form-error meal-error">{mealError}</div>}{page === 'Lebensmittel' && supabase && session ? <FoodManager supabase={supabase} userId={session.user.id} onAddToMeal={food=>{setQuickAddFood(food);setShowComposer(true)}}/> : page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} userId={session.user.id} recoveryMode={recoveryMode}/> : <>
         {!isSupabaseConfigured && <div className="notice"><span className="notice-dot"/> <span><strong>Lokaler Vorschaumodus</strong> – Beispieldaten werden nur in dieser Sitzung gehalten. Supabase ist noch nicht verbunden.</span></div>}
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
           {page === 'Tagebuch' && <section className="panel diary-heading"><div className="panel-heading"><div><h2>Alle gespeicherten Mahlzeiten</h2><p>Neueste Einträge zuerst</p></div><span className="soft-tag">Tagebuch</span></div></section>}
@@ -144,11 +156,25 @@ function App() {
             <button className="add-dashed" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={17}/> Weitere Mahlzeit eintragen</button>
           </section>
           <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>{page === 'Tagebuch' ? 'Aufnahme aller Einträge' : 'Aufnahme heute'}</p></div><span className="soft-tag">{page === 'Tagebuch' ? 'Gesamt' : 'Heute'}</span></div>
-            <Nutrient label="Protein" value={total('protein')} unit="g" color="teal"/><Nutrient label="Fett" value={total('fat')} unit="g" color="orange"/><Nutrient label="Ballaststoffe" value={total('fiber')} unit="g" color="purple"/><Nutrient label="Zucker" value={total('sugar')} unit="g" color="blue"/>
-            <div className="neutral-note">Es ist kein allgemeines Tageslimit hinterlegt. Eigene Orientierungswerte kannst du später optional festlegen.</div>
+            {nutritionGoal ? <>
+              <GoalNutrient label="Kohlenhydrate" value={total('carbohydrates')} target={nutritionGoal.energy_kcal*nutritionGoal.carbohydrates_pct/100/4} unit="g" percent={nutritionGoal.carbohydrates_pct} color="blue"/>
+              <GoalNutrient label="Fett" value={total('fat')} target={nutritionGoal.energy_kcal*nutritionGoal.fat_pct/100/9} unit="g" percent={nutritionGoal.fat_pct} color="orange"/>
+              <GoalNutrient label="Eiweiß" value={total('protein')} target={nutritionGoal.energy_kcal*nutritionGoal.protein_pct/100/4} unit="g" percent={nutritionGoal.protein_pct} color="teal"/>
+              <GoalNutrient label="Energie" value={total('kcal')} target={nutritionGoal.energy_kcal} unit="kcal" color="purple"/>
+            </> : <>
+              <Nutrient label="Protein" value={total('protein')} unit="g" color="teal"/><Nutrient label="Fett" value={total('fat')} unit="g" color="orange"/><Nutrient label="Ballaststoffe" value={total('fiber')} unit="g" color="purple"/><Nutrient label="Zucker" value={total('sugar')} unit="g" color="blue"/>
+              <div className="neutral-note">Du kannst in den Einstellungen eigene Orientierungsziele festlegen. Es sind keine pauschalen Grenzwerte hinterlegt.</div>
+            </>}
           </section></div>
           <section className="insight-strip"><div className="insight-icon"><Sparkles/></div><div><strong>Dein Überblick, ohne starre Vorgaben</strong><p>Die Werte zeigen, was du eingetragen hast. Individuelle Ziele können später ergänzt werden – sie ersetzen keine medizinische Beratung.</p></div></section>
-        </> : page !== 'Einstellungen' ? <section className="panel placeholder-panel"><div className="placeholder-icon">{page === 'Lebensmittel' ? <Apple/> : page === 'Rezepte' ? <BookOpen/> : <Activity/>}</div><h2>{page} wird vorbereitet</h2><p>Dieser Bereich bekommt in den nächsten Entwicklungsschritten seine Funktionen.</p>{page === 'Lebensmittel' && <div className="search-box"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Lebensmittel suchen …"/></div>}</section> : null}
+        </> : page === 'Auswertungen' ? <section className="panel weekly-panel">
+          <div className="panel-heading"><div><h2>Wochenübersicht</h2><p>Erfasste Nährwerte der letzten sieben Tage</p></div><span className="soft-tag">7 Tage</span></div>
+          <div className="weekly-table-wrap"><table className="weekly-table"><thead><tr><th>Tag</th><th>Energie</th><th>Kohlenhydrate</th><th>Fett</th><th>Eiweiß</th></tr></thead><tbody>
+            {Array.from({length:7},(_,i)=>{const day=new Date();day.setHours(0,0,0,0);day.setDate(day.getDate()-6+i);const key=day.toDateString();const daily=meals.filter(m=>m.eatenAt&&new Date(m.eatenAt).toDateString()===key);return <tr key={key}><td>{day.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit'})}</td><td>{fmt(daily.reduce((n,m)=>n+m.nutrition.kcal,0))} kcal</td><td>{fmt(daily.reduce((n,m)=>n+m.nutrition.carbohydrates,0))} g</td><td>{fmt(daily.reduce((n,m)=>n+m.nutrition.fat,0))} g</td><td>{fmt(daily.reduce((n,m)=>n+m.nutrition.protein,0))} g</td></tr>})}
+            <tr className="weekly-total"><td>Woche gesamt</td><td>{fmt(total('kcal'))} kcal</td><td>{fmt(total('carbohydrates'))} g</td><td>{fmt(total('fat'))} g</td><td>{fmt(total('protein'))} g</td></tr>
+          </tbody></table></div>
+          <p className="goal-help">Die Übersicht zeigt die Summe der erfassten Einträge. Tage ohne Einträge werden mit 0 angezeigt.</p>
+        </section> : page !== 'Einstellungen' ? <section className="panel placeholder-panel"><div className="placeholder-icon">{page === 'Lebensmittel' ? <Apple/> : page === 'Rezepte' ? <BookOpen/> : <Activity/>}</div><h2>{page} wird vorbereitet</h2><p>Dieser Bereich bekommt in den nächsten Entwicklungsschritten seine Funktionen.</p>{page === 'Lebensmittel' && <div className="search-box"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Lebensmittel suchen …"/></div>}</section> : null}
         </>}
       </div>
     </main>
@@ -158,5 +184,6 @@ function App() {
 }
 
 function Stat({icon: Icon,label,value,unit,note,tint}:{icon:LucideIcon;label:string;value:string;unit:string;note:string;tint:string}) {return <div className="stat-card"><div className={'stat-icon '+tint}><Icon size={19}/></div><div className="stat-label">{label}</div><div className="stat-value">{value}<span>{unit}</span></div><div className="stat-note">{note}</div></div>}
+function GoalNutrient({label,value,target,unit,percent,color}:{label:string;value:number;target:number;unit:string;percent?:number;color:string}) { const progress=target>0?Math.min(value/target*100,100):0; return <div className="nutrient goal-nutrient"><div><span>{label}{percent!==undefined?` · ${fmt(percent)} %`:''}</span><strong>{fmt(value)} / {fmt(target)} {unit}</strong></div><div className="bar-track"><div className={'bar-fill '+color} style={{width:progress+'%'}}/></div></div>}
 function Nutrient({label,value,unit,color}:{label:string;value:number;unit:string;color:string}) {return <div className="nutrient"><div><span>{label}</span><strong>{fmt(value)} {unit}</strong></div><div className="bar-track"><div className={'bar-fill '+color} style={{width: Math.min(value / Math.max(value + 15, 30) * 100, 100)+'%'}}/></div></div>}
 export default App
