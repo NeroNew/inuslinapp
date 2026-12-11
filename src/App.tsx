@@ -183,7 +183,7 @@ function App() {
       </div>
       {deleteMeal&&<ConfirmDialog message={'„'+deleteMeal.name+'“ wirklich löschen?'} onCancel={()=>setDeleteMeal(null)} onConfirm={async()=>{const {error}=await supabase!.from('meals').delete().eq('id',deleteMeal.id).eq('owner_id',session!.user.id);if(error)setMealError('Mahlzeit konnte nicht gelöscht werden: '+error.message);else setMeals(current=>current.filter(item=>item.id!==deleteMeal.id));setDeleteMeal(null)}}/>}
     </main>
-    {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={editingMeal ? null : quickAddFood} initialMeal={editingMeal ? {id:editingMeal.id,title:editingMeal.name,meal_type:editingMeal.mealType??'snack',eaten_at:editingMeal.eatenAt??new Date().toISOString()} : null} onClose={()=>{setShowComposer(false);setQuickAddFood(null);setEditingMeal(null)}} onSaved={()=>{setMealError('');setMealRefresh(v=>v+1);setEditingMeal(null);}}/>}
+    {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={editingMeal ? null : quickAddFood} initialMeal={editingMeal ? {id:editingMeal.id,title:editingMeal.name,meal_type:editingMeal.mealType??'snack',eaten_at:editingMeal.eatenAt??new Date().toISOString()} : null} portionGrams={quickAddPortionGrams} onClose={()=>{setShowComposer(false);setQuickAddFood(null);setEditingMeal(null)}} onSaved={()=>{setMealError('');setMealRefresh(v=>v+1);setEditingMeal(null);}}/>}
 
   </div>
 }
