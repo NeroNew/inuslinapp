@@ -3,7 +3,7 @@ import type { Session } from '@supabase/supabase-js'
 import type { LucideIcon } from 'lucide-react'
 import {
   Activity, Apple, BookOpen, CalendarDays, ChevronDown, CircleHelp,
-  ClipboardList, Coffee, Droplets, LayoutDashboard, Leaf, Plus,
+  ClipboardList, Droplets, LayoutDashboard, Leaf, Plus,
   Search, Settings, Sparkles, Utensils, X,
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
