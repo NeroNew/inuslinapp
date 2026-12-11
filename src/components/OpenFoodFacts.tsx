@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import type { FormEvent } from 'react'
 import { Barcode, Camera, Search, X } from 'lucide-react'
 
 export type ImportedFood = {
