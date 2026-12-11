@@ -12,6 +12,7 @@ import AccountSettings from './components/AccountSettings'
 import FoodManager from './components/FoodManager'
 import MealComposer from './components/MealComposer'
 import Recipes from './components/Recipes'
+import ConfirmDialog from './components/ConfirmDialog'
 import type { Meal } from './types/nutrition'
 
 type Page = 'Übersicht' | 'Tagebuch' | 'Lebensmittel' | 'Rezepte' | 'Auswertungen' | 'Einstellungen'
@@ -32,6 +33,7 @@ function App() {
   const [quickAddFood, setQuickAddFood] = useState<any>(null)
   const [quickAddPortionGrams, setQuickAddPortionGrams] = useState<number|undefined>(undefined)
   const [mealError, setMealError] = useState('')
+  const [deleteMeal, setDeleteMeal] = useState<Meal|null>(null)
   const [search, setSearch] = useState('')
   const [mealsLoading, setMealsLoading] = useState(false)
   const [mealRefresh, setMealRefresh] = useState(0)
@@ -150,7 +152,7 @@ function App() {
                     <small>{page === 'Tagebuch' && m.eatenAt ? new Date(m.eatenAt).toLocaleDateString('de-DE')+' · ' : ''}{m.time}</small>
                     {m.items?.length ? <p className="meal-items">{m.items.map(item => `${item.name} (${fmt(item.amount)} ${item.unit})`).join(' · ')}</p> : null}
                     <div className="meal-entry-nutrients"><span>{fmt(m.nutrition.carbohydrates)} g Kohlenhydrate</span><span>{fmt(m.nutrition.sugar)} g Zucker</span><span>{fmt(m.nutrition.fiber)} g Ballaststoffe</span><span>{fmt(m.nutrition.protein)} g Eiweiß</span><span>{fmt(m.nutrition.fat)} g Fett</span></div>
-                    <div className="meal-row-actions"><button className="icon-btn" title="Mahlzeit bearbeiten" onClick={() => {setEditingMeal(m);setShowComposer(true)}}><span>✎</span></button><button className="icon-btn danger" title="Mahlzeit löschen" onClick={async () => {if(!window.confirm('Diese Mahlzeit wirklich löschen?'))return;const {error}=await supabase!.from('meals').delete().eq('id',m.id).eq('owner_id',session!.user.id);if(error)setMealError('Mahlzeit konnte nicht gelöscht werden: '+error.message);else setMeals(current=>current.filter(item=>item.id!==m.id))}}><span>×</span></button></div>
+                    <div className="meal-row-actions"><button className="icon-btn" title="Mahlzeit bearbeiten" onClick={() => {setEditingMeal(m);setShowComposer(true)}}><span>✎</span></button><button className="icon-btn danger" title="Mahlzeit löschen" onClick={() => setDeleteMeal(m)}><span>×</span></button></div>
                   </div>
                 </details>) : <p className="meal-group-empty">Noch keine Mahlzeiten.</p>}
               </details>
@@ -179,6 +181,7 @@ function App() {
         </section> : page !== 'Einstellungen' ? <section className="panel placeholder-panel"><div className="placeholder-icon">{page === 'Lebensmittel' ? <Apple/> : page === 'Rezepte' ? <BookOpen/> : <Activity/>}</div><h2>{page} wird vorbereitet</h2><p>Dieser Bereich bekommt in den nächsten Entwicklungsschritten seine Funktionen.</p>{page === 'Lebensmittel' && <div className="search-box"><Search size={18}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Lebensmittel suchen …"/></div>}</section> : null}
         </>}
       </div>
+      {deleteMeal&&<ConfirmDialog message={'„'+deleteMeal.name+'“ wirklich löschen?'} onCancel={()=>setDeleteMeal(null)} onConfirm={async()=>{const {error}=await supabase!.from('meals').delete().eq('id',deleteMeal.id).eq('owner_id',session!.user.id);if(error)setMealError('Mahlzeit konnte nicht gelöscht werden: '+error.message);else setMeals(current=>current.filter(item=>item.id!==deleteMeal.id));setDeleteMeal(null)}}/>}
     </main>
     {showComposer && supabase && session && <MealComposer supabase={supabase} userId={session.user.id} initialFood={editingMeal ? null : quickAddFood} initialMeal={editingMeal ? {id:editingMeal.id,title:editingMeal.name,meal_type:editingMeal.mealType??'snack',eaten_at:editingMeal.eatenAt??new Date().toISOString()} : null} onClose={()=>{setShowComposer(false);setQuickAddFood(null);setEditingMeal(null)}} onSaved={()=>{setMealError('');setMealRefresh(v=>v+1);setEditingMeal(null);}}/>}
 
