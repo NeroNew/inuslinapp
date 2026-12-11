@@ -5,7 +5,7 @@ import { BookOpen, Plus, Search, Trash2, X, Pencil, ChefHat } from 'lucide-react
 import OpenFoodFacts, { type ImportedFood } from './OpenFoodFacts'
 import ConfirmDialog from './ConfirmDialog'
 
-type Food={id:string;name:string;brand:string|null;energy_kcal:number|null;carbohydrates_g:number;sugars_g:number;fiber_g:number;protein_g:number;fat_g:number}
+type Food={id:string;name:string;brand:string|null;serving_basis?:'100g'|'100ml';energy_kcal:number|null;carbohydrates_g:number;sugars_g:number;fiber_g:number;protein_g:number;fat_g:number}
 type Ingredient={food:Food;amount:string}
 type Recipe={id:string;name:string;description:string|null;servings:number|null;finished_weight_g:number|null;notes:string|null}
 type Totals={kcal:number;carbohydrates:number;sugar:number;fiber:number;protein:number;fat:number}
