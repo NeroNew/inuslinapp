@@ -30,10 +30,10 @@ function mapProduct(p:OFFProduct, barcode:string):ImportedFood|null {
  const perMl=Boolean(n['energy-kcal_100ml']!==undefined||n['fat_100ml']!==undefined)
  const suffix=perMl?'100ml':'100g'
  return {barcode,name,brand:p.brands?.split(',')[0]?.trim()??'',serving_basis:perMl?'100ml':'100g',
-  energy_kcal:num(n[`energy-kcal_${suffix}`],n[`energy-kcal_value_${suffix}`]),
-  fat_g:num(n[`fat_${suffix}`])??0,saturated_fat_g:num(n[`saturated-fat_${suffix}`]),
-  carbohydrates_g:num(n[`carbohydrates_${suffix}`])??0,sugars_g:num(n[`sugars_${suffix}`])??0,
-  fiber_g:num(n[`fiber_${suffix}`])??0,protein_g:num(n[`proteins_${suffix}`])??0,
+  energy_kcal:num(n[`energy-kcal_${suffix}`],n[`energy-kcal_value_${suffix}`],n[`energy-kcal`]) ?? (num(n[`energy_${suffix}`],n[`energy_value_${suffix}`])===null?null:(num(n[`energy_${suffix}`],n[`energy_value_${suffix}`]) as number)/4.184),
+  fat_g:num(n[`fat_${suffix}`],n[`fat_value_${suffix}`],n.fat)??0,saturated_fat_g:num(n[`saturated-fat_${suffix}`],n[`saturated-fat_value_${suffix}`]),
+  carbohydrates_g:num(n[`carbohydrates_${suffix}`],n[`carbohydrates_value_${suffix}`],n.carbohydrates)??0,sugars_g:num(n[`sugars_${suffix}`],n[`sugars_value_${suffix}`],n.sugars)??0,
+  fiber_g:num(n[`fiber_${suffix}`],n[`fiber_value_${suffix}`],n.fiber)??0,protein_g:num(n[`proteins_${suffix}`],n[`proteins_value_${suffix}`],n.proteins)??0,
   salt_g:num(n[`salt_${suffix}`])??(num(n[`sodium_${suffix}`])===null?null:(num(n[`sodium_${suffix}`]) as number)*2.5),ingredients_text:p.ingredients_text_de||p.ingredients_text||null,
   image_url:p.image_front_url||p.image_url||null,source_product_url:`https://world.openfoodfacts.org/product/${barcode}`}
 }
