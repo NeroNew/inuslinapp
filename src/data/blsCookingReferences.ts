@@ -1,0 +1,28 @@
+// BLS 4.0 reference profiles transcribed from BLS_4_0_Daten_2025_DE.xlsx.
+// All nutrient values are per 100 g of the named cooked food.
+// These are reference profiles, NOT yield factors or nutrient-retention percentages.
+export type BLSCookingMethod = 'boil' | 'steam' | 'pan_fry' | 'oven' | 'grill';
+export type BLSNutrients = {
+  energy_kcal: number | null; water_g: number | null; protein_g: number | null;
+  fat_g: number | null; carbohydrates_g: number | null; fiber_g: number | null;
+  sugars_g: number | null; salt_g: number | null;
+};
+export type BLSCookingReference = {
+  id: string; method: BLSCookingMethod; rawCode: string; rawName: string;
+  cookedCode: string; cookedName: string; cookedPer100g: BLSNutrients;
+  dataOrigin: Partial<Record<keyof BLSNutrients, string>>;
+};
+export const blsCookingReferences: BLSCookingReference[] = [
+  {id:'carrot-steamed',method:'steam',rawCode:'G620100',rawName:'Karotte/Möhre, roh',cookedCode:'G620152',cookedName:'Karotte/Möhre, gedünstet',cookedPer100g:{energy_kcal:42,water_g:87.5,protein_g:0.875,fat_g:0.417,carbohydrates_g:6.74,fiber_g:3,sugars_g:6.635,salt_g:0.059},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'carrot-pan-fried-no-fat',method:'pan_fry',rawCode:'G620100',rawName:'Karotte/Möhre, roh',cookedCode:'G620182',cookedName:'Karotte/Möhre, gebraten ohne Fett (Pfanne)',cookedPer100g:{energy_kcal:74,water_g:78,protein_g:1.556,fat_g:0.741,carbohydrates_g:11.983,fiber_g:5.4,sugars_g:11.796,salt_g:0.105},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'rice-noodles-boiled',method:'boil',rawCode:'C559000',rawName:'Reisnudeln roh',cookedCode:'C559032',cookedName:'Reisnudeln gekocht',cookedPer100g:{energy_kcal:91,water_g:81,protein_g:1.889,fat_g:0.15,carbohydrates_g:20.4,fiber_g:0.4,sugars_g:0.07,salt_g:0.032},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'mung-glass-noodles-boiled',method:'boil',rawCode:'H030400',rawName:'Glasnudeln aus Mungbohnenstärke, roh',cookedCode:'H030432',cookedName:'Glasnudeln aus Mungbohnenstärke, gekocht',cookedPer100g:{energy_kcal:92,water_g:74.62,protein_g:0.07,fat_g:0.01,carbohydrates_g:22.236,fiber_g:1.57,sugars_g:0,salt_g:0.00922},dataOrigin:{water_g:'Analyse',protein_g:'Analyse',fat_g:'Analyse',fiber_g:'Analyse'}},
+  {id:'salmon-steamed',method:'steam',rawCode:'T410100',rawName:'Lachs roh',cookedCode:'T410052',cookedName:'Lachs gedünstet',cookedPer100g:{energy_kcal:163,water_g:72.539,protein_g:17.355,fat_g:10.419,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.0788},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'salmon-oven-no-fat',method:'oven',rawCode:'T410100',rawName:'Lachs roh',cookedCode:'T410062',cookedName:'Lachs gebraten ohne Fett (Ofen)',cookedPer100g:{energy_kcal:198,water_g:65.622,protein_g:22.777,fat_g:11.875,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.0818},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'salmon-grilled',method:'grill',rawCode:'T410100',rawName:'Lachs roh',cookedCode:'T410072',cookedName:'Lachs gegrillt',cookedPer100g:{energy_kcal:206,water_g:64.669,protein_g:22.944,fat_g:12.649,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.0938},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'salmon-pan-fried-no-fat',method:'pan_fry',rawCode:'T410100',rawName:'Lachs roh',cookedCode:'T410082',cookedName:'Lachs gebraten ohne Fett (Pfanne)',cookedPer100g:{energy_kcal:208,water_g:64.001,protein_g:23.631,fat_g:12.6,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.0848},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'pollock-steamed',method:'steam',rawCode:'T207100',rawName:'Köhler/Seelachs, roh',cookedCode:'T207152',cookedName:'Köhler/Seelachs, gedünstet',cookedPer100g:{energy_kcal:94,water_g:79.941,protein_g:18.112,fat_g:2.39,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.1378},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'pollock-oven-no-fat',method:'oven',rawCode:'T207100',rawName:'Köhler/Seelachs, roh',cookedCode:'T207162',cookedName:'Köhler/Seelachs, gebraten ohne Fett (Ofen)',cookedPer100g:{energy_kcal:134,water_g:70.614,protein_g:26.6,fat_g:3.048,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.1598},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'pollock-grilled',method:'grill',rawCode:'T207100',rawName:'Köhler/Seelachs, roh',cookedCode:'T207172',cookedName:'Köhler/Seelachs, gegrillt',cookedPer100g:{energy_kcal:127,water_g:72.409,protein_g:24.913,fat_g:3.019,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.1708},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}},
+  {id:'pollock-pan-fried-no-fat',method:'pan_fry',rawCode:'T207100',rawName:'Köhler/Seelachs, roh',cookedCode:'T207182',cookedName:'Köhler/Seelachs, gebraten ohne Fett (Pfanne)',cookedPer100g:{energy_kcal:116,water_g:74.812,protein_g:22.942,fat_g:2.689,carbohydrates_g:0,fiber_g:0,sugars_g:0,salt_g:0.1378},dataOrigin:{water_g:'Rezeptberechnung',protein_g:'Rezeptberechnung',fat_g:'Rezeptberechnung',fiber_g:'Rezeptberechnung'}}
+];
