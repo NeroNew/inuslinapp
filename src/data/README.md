@@ -7,7 +7,7 @@ The curated profiles in `blsCookingReferences.ts` preserve the BLS food codes, G
 
 ## Current curated coverage
 
-The reference library contains 36 explicit raw/cooked reference pairs:
+The reference library contains 61 explicit raw/cooked reference pairs:
 
 - Carrots: steamed and pan-fried without added fat
 - Rice noodles and mung-bean glass noodles: boiled
@@ -19,7 +19,9 @@ The reference library contains 36 explicit raw/cooked reference pairs:
 - Potatoes: boiled, baked and pan-fried without added fat
 - Sweet potatoes: boiled and baked
 - Polished rice, brown rice, parboiled rice and wild rice: boiled
-- Kidney beans: cooked
+- Kidney beans and mung beans: cooked
+- Green beans, green peas, Brussels sprouts, kohlrabi, red bell pepper, eggplant, leek, fennel and onions: selected boiled, steamed, baked, grilled or pan-fried-without-fat variants
+- Bulgur and couscous: boiled
 - Salmon and pollock: steamed, oven-cooked without added fat, grilled and pan-fried without added fat
 
 ## Important calculation boundary
