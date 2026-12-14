@@ -3,7 +3,24 @@
 Source: Max Rubner-Institut (2025), Bundeslebensmittelschlüssel (BLS), version 4.0.
 Source workbook: `BLS_4_0_Daten_2025_DE.xlsx`, sheet `BLS_4_0_Daten_2025_DE`.
 
-The curated profiles in `blsCookingReferences.ts` preserve the BLS food codes, German food names, per-100-g cooked nutrient values and selected component-level data-origin labels.
+The curated profiles in `blsCookingReferences.ts` preserve the BLS food codes, German food names, per-100-g cooked nutrient values and component-level data-origin labels for energy, water, protein, fat, available carbohydrates, dietary fibre, sugars and salt.
+
+## Current curated coverage
+
+The reference library contains 37 explicit raw/cooked reference pairs:
+
+- Carrots: steamed and pan-fried without added fat
+- Rice noodles and mung-bean glass noodles: boiled
+- Spinach: steamed and pan-fried without added fat
+- Cauliflower: boiled, steamed and simmered
+- Broccoli: boiled, steamed and pan-fried without added fat
+- Zucchini: boiled, steamed, grilled and pan-fried without added fat
+- Beetroot: boiled and steamed
+- Potatoes: boiled, baked and pan-fried without added fat
+- Sweet potatoes: boiled and baked
+- Polished rice, brown rice, parboiled rice and wild rice: boiled
+- Kidney beans: cooked
+- Salmon and pollock: steamed, oven-cooked without added fat, grilled and pan-fried without added fat
 
 ## Important calculation boundary
 
@@ -11,6 +28,8 @@ These records are **cooked-food reference profiles**, not cooking yield factors 
 
 When a user explicitly selects a matching cooked profile, the entered amount is interpreted as grams of the cooked ingredient. Without that selection, the original food values remain unchanged.
 
-BLS source citation: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. The accompanying documentation states that the data are provided free of charge and without license barriers and recommends source attribution in publications.
+The selected profile values are copied directly from the matching cooked-food BLS row. The `dataOrigin` field preserves the workbook's origin label separately for each nutrient; values marked as literature, analysis, aggregation, nutrient database, formula calculation or recipe calculation are not presented as if they all came from direct laboratory analysis.
 
-This initial curated subset contains 12 explicit raw/cooked reference pairs: carrots, rice noodles, mung-bean glass noodles, salmon and pollock. It is intentionally not an automatic name-matching database. Users must confirm that the selected BLS reference describes the actual ingredient.
+Some BLS foods include added fat and/or salt in their names. Those are not interchangeable with plain preparations. This curated set deliberately favors plain entries and explicitly named "without fat" variants; users must still confirm that the selected reference matches the actual ingredient and preparation.
+
+BLS source citation: Max Rubner-Institut (2025): Bundeslebensmittelschlüssel (BLS), Version 4.0. Karlsruhe. The accompanying documentation states that the data are provided free of charge and without license barriers and recommends source attribution in publications.
