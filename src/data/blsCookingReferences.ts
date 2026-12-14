@@ -150,3 +150,20 @@ export const blsCookingReferences: BLSCookingReference[] = [
   {id:"bls-e111182",method:"pan_fry",rawCode:"E111100",rawName:"Hühnerei roh",cookedCode:"E111182",cookedName:"Hühnerei gebraten ohne Fett (Pfanne)",cookedPer100g:{energy_kcal:151,water_g:68.4,protein_g:14.507,fat_g:10.112,carbohydrates_g:0.382,fiber_g:0,sugars_g:0.382,salt_g:0.432},dataOrigin:{energy_kcal:"Formelberechnung",water_g:"Literatur",protein_g:"Rezeptberechnung",fat_g:"Rezeptberechnung",carbohydrates_g:"Formelberechnung",fiber_g:"Rezeptberechnung",sugars_g:"Formelberechnung",salt_g:"Formelberechnung"}}
 
 ];
+
+export type BLSFoodCategory = 'poultry' | 'meat' | 'fish' | 'vegetable' | 'potato' | 'rice' | 'pasta' | 'grain' | 'legume' | 'egg';
+export const normalizeBLSFoodText = (value: string) => value.toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ß/g, 'ss');
+export function getBLSFoodCategory(value: string): BLSFoodCategory | null {
+  const name = normalizeBLSFoodText(value);
+  if (/nudel|teigwaren|spaghetti|penne|macaroni/.test(name)) return 'pasta';
+  if (/bulgur|couscous/.test(name)) return 'grain';
+  if (/huehnerei|huhnerei|ei(er)?/.test(name)) return 'egg';
+  if (/haehnchen|hahnchen|pute|truthahn|gefluegel|\\bhuhn\\b/.test(name)) return 'poultry';
+  if (/rind|schwein|kalb|lamm|hackfleisch|fleisch|wurst/.test(name)) return 'meat';
+  if (/lachs|seelachs|koehler|fisch|forelle|thunfisch/.test(name)) return 'fish';
+  if (/kartoffel|batate|suesskartoffel/.test(name)) return 'potato';
+  if (/reis/.test(name)) return 'rice';
+  if (/kidneybohne|mungbohne|bohne|erbse|linse|kichererbse/.test(name)) return 'legume';
+  if (/karotte|moehre|spinat|blumenkohl|broccoli|brokkoli|zucchini|rote bete|rote ruebe|spargel|rosenkohl|kohlrabi|paprika|aubergine|lauch|porree|fenchel|zwiebel|chinakohl|wirsing|weisskohl|rotkohl|sellerie|romanesco|pak choi|tomate|kuerbis|artischocke|gruenkohl|chicoree|pastinake|wurzelpetersilie|zuckermais|pfefferschote/.test(name)) return 'vegetable';
+  return null;
+}
