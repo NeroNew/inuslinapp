@@ -7,10 +7,15 @@ The curated profiles in `blsCookingReferences.ts` preserve the BLS food codes, G
 
 ## Current curated coverage
 
-The reference library contains 97 explicit raw/cooked reference pairs:
+The reference library contains 132 explicit raw/cooked reference pairs:
 
 - Carrots: steamed and pan-fried without added fat
 - Rice noodles and mung-bean glass noodles: boiled
+- Wheat pasta without egg, egg pasta, wholegrain egg pasta, and spelt pasta: boiled, with selected baked or pan-fried variants
+- Beef topside, beef fillet and steak, pork tenderloin medallions and pork mince: selected boiled, braised, oven-cooked, grilled or pan-fried variants
+- Chicken breast fillet and skinless chicken breast: selected boiled, braised, oven-cooked, grilled or pan-fried variants
+- Polished rice, brown rice and parboiled rice: selected pan-fried-without-fat variants; wild-rice rice mix: boiled
+- Chicken eggs: boiled, baked and pan-fried without added fat
 - Spinach: steamed and pan-fried without added fat
 - Cauliflower: boiled, steamed and simmered
 - Broccoli: boiled, steamed and pan-fried without added fat
