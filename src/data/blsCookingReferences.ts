@@ -152,7 +152,7 @@ export const blsCookingReferences: BLSCookingReference[] = [
 ];
 
 export type BLSFoodCategory = 'poultry' | 'meat' | 'fish' | 'vegetable' | 'potato' | 'rice' | 'pasta' | 'grain' | 'legume' | 'egg';
-export const normalizeBLSFoodText = (value: string) => value.toLocaleLowerCase('de-DE').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ß/g, 'ss');
+export const normalizeBLSFoodText = (value: string) => value.toLocaleLowerCase('de-DE').replace(/[ä]/g, 'a').replace(/[ö]/g, 'o').replace(/[ü]/g, 'u').replace(/ß/g, 'ss');
 export function getBLSFoodCategory(value: string): BLSFoodCategory | null {
   const name = normalizeBLSFoodText(value);
   if (/nudel|teigwaren|spaghetti|penne|macaroni/.test(name)) return 'pasta';
