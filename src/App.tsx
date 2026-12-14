@@ -4,7 +4,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Activity, Apple, BookOpen, CalendarDays, ChevronDown, CircleHelp,
   ClipboardList, Droplets, LayoutDashboard, Leaf, Plus,
-  Search, Settings, Sparkles, Utensils, X,
+  Search, Settings, Sparkles, Utensils, X, Moon, Sun,
 } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
 import AuthScreen from './components/AuthScreen'
@@ -26,6 +26,7 @@ const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigit
 
 function App() {
   const [page, setPage] = useState<Page>('Übersicht')
+  const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('nutribalance-theme') === 'dark' } catch { return false } })
   const [meals, setMeals] = useState<Meal[]>([])
   const [nutritionGoal, setNutritionGoal] = useState<{energy_kcal:number;carbohydrates_pct:number;fat_pct:number;protein_pct:number}|null>(null)
   const [showComposer, setShowComposer] = useState(false)
@@ -43,6 +44,11 @@ function App() {
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured)
   const total = (key: keyof Meal['nutrition']) => sum(meals, key)
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
+    try { localStorage.setItem('nutribalance-theme', darkMode ? 'dark' : 'light') } catch { /* storage may be unavailable */ }
+  }, [darkMode])
 
   useEffect(() => {
     if (!supabase) { setAuthLoading(false); return }
@@ -129,7 +135,7 @@ function App() {
     </aside>
     {mobileNav && <button className="scrim" onClick={() => setMobileNav(false)} aria-label="Menü schließen"/>}
     <main className="main-area">
-      <header className="topbar"><button className="hamburger" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumb">Mein Bereich <span>/</span> <strong>{page}</strong></div><div className="top-actions"><span className="today"><CalendarDays size={16}/> Heute</span><div className="avatar">N</div></div></header>
+      <header className="topbar"><button className="hamburger" onClick={() => setMobileNav(true)}>☰</button><div className="breadcrumb">Mein Bereich <span>/</span> <strong>{page}</strong></div><div className="top-actions"><span className="today"><CalendarDays size={16}/> Heute</span><button className="theme-toggle" type="button" onClick={() => setDarkMode(v => !v)} aria-label={darkMode ? "Zum hellen Design wechseln" : "Zum dunklen Design wechseln"} title={darkMode ? "Helles Design" : "Dunkles Design"}>{darkMode ? <Sun size={18}/> : <Moon size={18}/>}</button><div className="avatar">N</div></div></header>
       <div className="page-content">
         <div className="welcome-row"><div><div className="eyebrow">DEIN ERNÄHRUNGSÜBERBLICK</div><h1>{page === 'Übersicht' ? 'Guten Tag!' : page}</h1><p className="subtitle">{page === 'Übersicht' ? 'Hier ist dein Überblick über den heutigen Tag.' : page === 'Tagebuch' ? 'Alle Mahlzeiten und Einträge auf einen Blick.' : page === 'Lebensmittel' ? 'Deine Lebensmittel und ihre Nährwerte.' : page === 'Rezepte' ? 'Deine Rezepte und Zutaten.' : page === 'Einstellungen' ? 'Verwalte dein Konto und deine Sicherheit.' : 'Entwicklungen und Muster besser verstehen.'}</p></div>{(page === 'Übersicht' || page === 'Tagebuch') && <button className="primary-btn" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={18}/> Mahlzeit hinzufügen</button>}</div>
         {mealError && page !== 'Einstellungen' && <div className="form-error meal-error">{mealError}</div>}{page === 'Lebensmittel' && supabase && session ? <FoodManager supabase={supabase} userId={session.user.id} onAddToMeal={food=>{setQuickAddFood(food);setShowComposer(true)}}/> : page === 'Rezepte' && supabase && session ? <Recipes supabase={supabase} userId={session.user.id} onAddToMeal={(food,portionGrams)=>{setEditingMeal(null);setQuickAddFood(null);setQuickAddPortionGrams(undefined);setQuickAddFood(food);setQuickAddPortionGrams(portionGrams);setComposerInstance(v=>v+1);setShowComposer(true)}}/> : page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} userId={session.user.id} recoveryMode={recoveryMode}/> : <>
