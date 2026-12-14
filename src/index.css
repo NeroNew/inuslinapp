@@ -172,3 +172,17 @@
  .ingredient-main-row{grid-template-columns:minmax(0,1fr) 96px 30px 30px;gap:5px}
  .ingredient-main-row .icon-btn{width:30px;height:30px}
 }
+
+
+/* Recipe nutrition declaration in a clear, standardized order */
+.recipe-nutrition-section{margin-top:12px}
+.recipe-nutrition-section h3{margin:0 0 8px;color:#49675e;font-size:11px}
+.recipe-nutrition-list{display:grid;gap:0;border:1px solid #e3eee8;border-radius:9px;overflow:hidden;background:#fff}
+.recipe-nutrition-list>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-bottom:1px solid #edf2ef;font-size:11px;color:#5e756d}
+.recipe-nutrition-list>div:last-child{border-bottom:0}
+.recipe-nutrition-list b{font-size:11px;color:#36584f;white-space:nowrap}
+.recipe-nutrition-list .recipe-nutrition-sub{padding-top:7px;padding-bottom:7px;padding-left:26px;background:#fbfdfc;color:#82948d;font-size:10px}
+.recipe-nutrition-list .recipe-nutrition-sub b{color:#71877e;font-size:10px}
+.recipe-summary-grid{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:12px}
+.recipe-summary-grid span{display:flex;align-items:center;gap:8px;font-size:10px;color:#82948d}
+.recipe-summary-grid b{color:#3f5b52}
