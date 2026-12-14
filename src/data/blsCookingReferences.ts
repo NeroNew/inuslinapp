@@ -158,7 +158,7 @@ export function getBLSFoodCategory(value: string): BLSFoodCategory | null {
   if (/nudel|teigwaren|spaghetti|penne|macaroni/.test(name)) return 'pasta';
   if (/bulgur|couscous/.test(name)) return 'grain';
   if (/huehnerei|huhnerei|ei(er)?/.test(name)) return 'egg';
-  if (/haehnchen|hahnchen|pute|truthahn|gefluegel|\\bhuhn\\b/.test(name)) return 'poultry';
+  if (/haehnchen|hahnchen|pute|truthahn|gefluegel|huhn/.test(name)) return 'poultry';
   if (/rind|schwein|kalb|lamm|hackfleisch|fleisch|wurst/.test(name)) return 'meat';
   if (/lachs|seelachs|koehler|fisch|forelle|thunfisch/.test(name)) return 'fish';
   if (/kartoffel|batate|suesskartoffel/.test(name)) return 'potato';
