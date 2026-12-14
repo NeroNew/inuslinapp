@@ -7,7 +7,7 @@ The curated profiles in `blsCookingReferences.ts` preserve the BLS food codes, G
 
 ## Current curated coverage
 
-The reference library contains 37 explicit raw/cooked reference pairs:
+The reference library contains 36 explicit raw/cooked reference pairs:
 
 - Carrots: steamed and pan-fried without added fat
 - Rice noodles and mung-bean glass noodles: boiled
