@@ -186,3 +186,39 @@
 .recipe-summary-grid{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:12px}
 .recipe-summary-grid span{display:flex;align-items:center;gap:8px;font-size:10px;color:#82948d}
 .recipe-summary-grid b{color:#3f5b52}
+
+
+/* NutriBalance theme switch and dark palette */
+.theme-toggle{width:36px;height:36px;display:grid;place-items:center;border:1px solid #dce9e5;border-radius:10px;background:#f7fbf9;color:#16877d;transition:background .18s,border-color .18s}
+.theme-toggle:hover{background:#e8f7f3}
+:root[data-theme="dark"]{color-scheme:dark;background:#111b1b;color:#dce9e6}
+:root[data-theme="dark"] body{background:#111b1b;color:#dce9e6}
+:root[data-theme="dark"] .sidebar,:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .panel,:root[data-theme="dark"] .stat-card,:root[data-theme="dark"] .modal,:root[data-theme="dark"] .recipe-nutrition-list{background:#192727;border-color:#2b3d3b;color:#dce9e6;box-shadow:0 3px 14px #00000022}
+:root[data-theme="dark"] .main-area,:root[data-theme="dark"] .app-shell{background:#111b1b}
+:root[data-theme="dark"] .brand strong,:root[data-theme="dark"] .welcome-row h1,:root[data-theme="dark"] .stat-value,:root[data-theme="dark"] .panel-heading h2,:root[data-theme="dark"] .placeholder-panel h2,:root[data-theme="dark"] .meal-info strong,:root[data-theme="dark"] .recipe-card strong,:root[data-theme="dark"] .recipe-nutrition-list b,:root[data-theme="dark"] .recipe-summary-grid b{color:#e1efeb}
+:root[data-theme="dark"] .nav-item{color:#a5b8b2}
+:root[data-theme="dark"] .nav-item.active{background:#203e3a;color:#65d5c1}
+:root[data-theme="dark"] .nav-count{background:#294b45;color:#b9eee2}
+:root[data-theme="dark"] .topbar,:root[data-theme="dark"] .sidebar{border-color:#2b3d3b}
+:root[data-theme="dark"] .breadcrumb,:root[data-theme="dark"] .breadcrumb strong,:root[data-theme="dark"] .today,:root[data-theme="dark"] .subtitle,:root[data-theme="dark"] .stat-label,:root[data-theme="dark"] .stat-note,:root[data-theme="dark"] .panel-heading p,:root[data-theme="dark"] .meal-info small,:root[data-theme="dark"] .meal-kcal small,:root[data-theme="dark"] .goal-help,:root[data-theme="dark"] .recipe-nutrition-list>div,:root[data-theme="dark"] .recipe-summary-grid span{color:#9db1ab}
+:root[data-theme="dark"] .tip-card,:root[data-theme="dark"] .notice,:root[data-theme="dark"] .insight-strip,:root[data-theme="dark"] .neutral-note,:root[data-theme="dark"] .recipe-raw-weight,:root[data-theme="dark"] .recipe-nutrition-list .recipe-nutrition-sub{background:#203330;border-color:#304943;color:#b4c9c1}
+:root[data-theme="dark"] .tip-card strong,:root[data-theme="dark"] .meal-entry-summary strong,:root[data-theme="dark"] .meal-entry-summary span,:root[data-theme="dark"] .recipe-detail-line,:root[data-theme="dark"] .recipe-detail-step{color:#d2e2dc}
+:root[data-theme="dark"] .nav-item:hover,:root[data-theme="dark"] .add-dashed,:root[data-theme="dark"] .secondary-btn,:root[data-theme="dark"] .icon-btn,:root[data-theme="dark"] .theme-toggle{background:#203330;border-color:#38534c;color:#b8e9dc}
+:root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background:#142120!important;border-color:#3a514b!important;color:#e0eee9!important}
+:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#829992}
+:root[data-theme="dark"] .food-suggestions,:root[data-theme="dark"] .food-suggestions button,:root[data-theme="dark"] .ingredient-info-popover,:root[data-theme="dark"] .meal-entry-details{background:#1b2b29;border-color:#354a44;color:#d4e5df}
+:root[data-theme="dark"] .meal-group,:root[data-theme="dark"] .meal-entry,:root[data-theme="dark"] .recipe-nutrition-list>div,:root[data-theme="dark"] .recipe-detail-line,:root[data-theme="dark"] .profile{border-color:#2b403a}
+:root[data-theme="dark"] .meal-group-heading,:root[data-theme="dark"] .recipe-card-head,:root[data-theme="dark"] .selected-food{border-color:#2b403a;color:#d4e5df}
+:root[data-theme="dark"] .soft-tag{background:#24433d;color:#9be2d2}
+:root[data-theme="dark"] .bar-track{background:#2a3a37}
+:root[data-theme="dark"] .scrim{background:#0009}
+:root[data-theme="dark"] .theme-toggle:hover{background:#294640}
+
+/* Recipe cooked-weight grouping */
+.ingredient-weight-config{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:9px 0 3px}
+.recipe-weight-groups{display:grid;gap:10px;margin:12px 0}
+.recipe-weight-group{padding:12px;border:1px solid #dcebe5;border-radius:10px;background:#f8fcfa}
+.recipe-weight-group>span{display:block;font-size:11px;font-weight:700;color:#45645b;margin-bottom:7px}
+.recipe-weight-total{padding:11px 12px;border:1px solid #dcebe5;border-radius:9px;background:#f6fbf8;color:#315b50;font-weight:700;font-size:13px}
+@media(max-width:600px){.ingredient-weight-config{grid-template-columns:1fr}}
+:root[data-theme="dark"] .recipe-weight-group,:root[data-theme="dark"] .recipe-weight-total{background:#203330;border-color:#38534c;color:#d3e8df}
