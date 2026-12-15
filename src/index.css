@@ -251,3 +251,10 @@
 :root[data-theme="dark"] .food-search input {
   background:transparent!important;
 }
+
+
+/* Experimental cooking-yield test mode */
+.experimental-yield-panel{display:flex;flex-direction:column;gap:8px;padding:12px 14px;margin:12px 0;border:1px solid var(--border-color,#d7e1e5);border-radius:12px;background:var(--panel-soft,rgba(20,150,150,.06));font-size:13px}
+.experimental-yield-panel label{display:flex;align-items:center;gap:9px;font-weight:650;cursor:pointer}
+.experimental-yield-panel input[type="checkbox"]{width:17px;height:17px;accent-color:var(--accent,#159c9c)}
+.experimental-yield-panel p,.experimental-yield-panel small{margin:0;color:var(--text-secondary,#64748b);line-height:1.45}
