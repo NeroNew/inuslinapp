@@ -56,7 +56,7 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
 ];
 
 export function normalizeYieldFoodName(foodName: string) {
-  return foodName.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+  return foodName.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 export function getExperimentalYieldFactor(foodName: string, method: string) {
