@@ -39,7 +39,7 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     id: 'fsanz-chicken-pan-fried',
     label: 'Hähnchen, in der Pfanne gebraten',
     method: 'pan_fry',
-    match: /haehnchen|hahnchen|huhn|chicken/i,
+    match: /haehnchen|hahnchen|huhn|huehnchen|chicken/i,
     weightChangePercent: -31,
     sourceDescription: 'FSANZ: chicken, pan-fried/deep-fried (−31 %)',
     limitations: 'Allgemeiner Hähnchen-Richtwert; Stückgröße, Haut, Gargrad und Fettzugabe verändern den Ertrag.',
@@ -48,15 +48,20 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     id: 'fsanz-beef-steak-pan-fried',
     label: 'Rindersteak, medium, in der Pfanne',
     method: 'pan_fry',
-    match: /rind.*(steak|filet)|(?:steak|filet).*(rind|rinder)/i,
+    match: /(?:rind(?:er)?|beef).*(?:steak|filet)|(?:steak|filet).*(?:rind(?:er)?|beef)/i,
     weightChangePercent: -29,
     sourceDescription: 'FSANZ: beef steak, medium, pan-fried (−29 %)',
     limitations: 'Gilt als Richtwert für Rindersteak medium; nicht automatisch für Hackfleisch, Schmorgerichte oder durchgebratenes Fleisch.',
   },
 ];
 
+export function normalizeYieldFoodName(foodName: string) {
+  return foodName.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLowerCase();
+}
+
 export function getExperimentalYieldFactor(foodName: string, method: string) {
-  return experimentalCookingYieldFactors.find((factor) => factor.method === method && factor.match.test(foodName)) ?? null;
+  const normalizedName = normalizeYieldFoodName(foodName);
+  return experimentalCookingYieldFactors.find((factor) => factor.method === method && factor.match.test(normalizedName)) ?? null;
 }
 
 export function estimateCookedWeight(rawWeight: number, weightChangePercent: number) {
