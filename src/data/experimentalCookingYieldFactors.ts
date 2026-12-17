@@ -85,7 +85,7 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     id: 'fsanz-eggs-boiled',
     label: 'Hühnerei, gekocht',
     method: 'boil',
-    match: /(?:^|\\b)(?:ei|eier|huehnerei|huehnereier)(?:\\b|$)/i,
+    match: /(?:^|\b)(?:ei|eier|huehnerei|huehnereier)(?:\b|$)/i,
     weightChangePercent: -12,
     sourceDescription: 'FSANZ: chicken eggs, boiled/fried/scrambled (−12 %)',
     limitations: 'Quelle fasst mehrere Zubereitungen zusammen; hier nur für gekochte Hühnereier verwendet.',
