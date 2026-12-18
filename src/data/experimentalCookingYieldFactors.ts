@@ -127,6 +127,15 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     limitations: 'Richtwert für frischen oder tiefgekühlten Fisch; Größe und Gargrad beeinflussen das Ergebnis.',
   },
   {
+    id: 'fsanz-potato-gnocchi-boiled',
+    label: 'Kartoffelgnocchi und Kartoffelklöße, gekocht',
+    method: 'boil',
+    match: /kartoffelgnocchi|gnocchi|kartoffelkloesse|kartoffelkloesse|kartoffelkloß|kartoffelkloesse/i,
+    weightChangePercent: 7,
+    sourceDescription: 'FSANZ: potato gnocchi and potato dumplings, boiled (+7 %)',
+    limitations: 'Gilt für Kartoffelgnocchi bzw. Kartoffelklöße; nicht für normale Kartoffeln oder Mehlklöße.',
+  },
+  {
     id: 'fsanz-potatoes-boiled',
     label: 'Kartoffeln, gekocht',
     method: 'boil',
@@ -1005,15 +1014,7 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     sourceDescription: 'FSANZ: tofu, pan-fried (−27 %)',
     limitations: 'Richtwert für Tofu; Festigkeit, Pressen und Bratdauer beeinflussen den Gewichtsverlust.',
   },
-  {
-    id: 'fsanz-potato-gnocchi-boiled',
-    label: 'Kartoffelgnocchi und Kartoffelklöße, gekocht',
-    method: 'boil',
-    match: /kartoffelgnocchi|gnocchi|kartoffelkloesse|kartoffelkloesse|kartoffelkloß|kartoffelkloesse/i,
-    weightChangePercent: 7,
-    sourceDescription: 'FSANZ: potato gnocchi and potato dumplings, boiled (+7 %)',
-    limitations: 'Gilt für Kartoffelgnocchi bzw. Kartoffelklöße; nicht für normale Kartoffeln oder Mehlklöße.',
-  },
+
   {
     id: 'fsanz-potato-bake-oven',
     label: 'Kartoffelauflauf/Kartoffelgratin, gebacken',
