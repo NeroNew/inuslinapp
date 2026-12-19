@@ -258,3 +258,5 @@
 .experimental-yield-panel label{display:flex;align-items:center;gap:9px;font-weight:650;cursor:pointer}
 .experimental-yield-panel input[type="checkbox"]{width:17px;height:17px;accent-color:var(--accent,#159c9c)}
 .experimental-yield-panel p,.experimental-yield-panel small{margin:0;color:var(--text-secondary,#64748b);line-height:1.45}
+
+.recipe-library-controls{display:flex;align-items:center;gap:12px;margin:14px 0}.recipe-library-search{flex:1;min-width:0}.recipe-sort-control{display:flex;align-items:center;gap:8px;color:#71847d;font-size:12px;white-space:nowrap}.recipe-sort-control select{min-height:40px;padding:0 12px;border:1px solid #d5e3dd;border-radius:10px;background:#fff;color:#304e48;font:inherit}.recipe-library-search input{width:100%;min-width:0}:root[data-theme="dark"] .recipe-sort-control select{background:#1b2b27;border-color:#344b43;color:#e1efeb}:root[data-theme="dark"] .recipe-sort-control{color:#a5bbb2}@media(max-width:600px){.recipe-library-controls{align-items:stretch;flex-direction:column}.recipe-sort-control{justify-content:space-between}.recipe-sort-control select{flex:1}}
