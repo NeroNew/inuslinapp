@@ -25,7 +25,7 @@ const sum = (meals: Meal[], key: keyof Meal['nutrition']) => meals.reduce((n, m)
 const fmt = (n: number) => new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 }).format(n)
 
 function App() {
-  const [page, setPage] = useState<Page>('Übersicht')
+  const [page, setPage] = useState<Page>(() => { try { const saved = sessionStorage.getItem('nutribalance-current-page') as Page | null; return saved && nav.some(item => item.label === saved) ? saved : 'Übersicht' } catch { return 'Übersicht' } })
   const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('nutribalance-theme') === 'dark' } catch { return false } })
   const [meals, setMeals] = useState<Meal[]>([])
   const [nutritionGoal, setNutritionGoal] = useState<{energy_kcal:number;carbohydrates_pct:number;fat_pct:number;protein_pct:number}|null>(null)
@@ -44,6 +44,10 @@ function App() {
   const [recoveryMode, setRecoveryMode] = useState(false)
   const [authLoading, setAuthLoading] = useState(isSupabaseConfigured)
   const total = (key: keyof Meal['nutrition']) => sum(meals, key)
+
+  useEffect(() => {
+    try { sessionStorage.setItem('nutribalance-current-page', page) } catch { /* session storage may be unavailable */ }
+  }, [page])
 
   useEffect(() => {
     document.documentElement.dataset.theme = darkMode ? 'dark' : 'light'
