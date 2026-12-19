@@ -260,3 +260,40 @@
 .experimental-yield-panel p,.experimental-yield-panel small{margin:0;color:var(--text-secondary,#64748b);line-height:1.45}
 
 .recipe-library-controls{display:flex;align-items:center;gap:12px;margin:14px 0}.recipe-library-search{flex:1;min-width:0}.recipe-sort-control{display:flex;align-items:center;gap:8px;color:#71847d;font-size:12px;white-space:nowrap}.recipe-sort-control select{min-height:40px;padding:0 12px;border:1px solid #d5e3dd;border-radius:10px;background:#fff;color:#304e48;font:inherit}.recipe-library-search input{width:100%;min-width:0}:root[data-theme="dark"] .recipe-sort-control select{background:#1b2b27;border-color:#344b43;color:#e1efeb}:root[data-theme="dark"] .recipe-sort-control{color:#a5bbb2}@media(max-width:600px){.recipe-library-controls{align-items:stretch;flex-direction:column}.recipe-sort-control{justify-content:space-between}.recipe-sort-control select{flex:1}}
+
+
+/* Mobile recipe cards: centered content with actions below the recipe metadata */
+@media(max-width:700px){
+  .recipe-card{padding:18px 14px}
+  .recipe-card-head{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+  .recipe-title-button{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center}
+  .recipe-title-button span{width:100%;justify-items:center;gap:5px}
+  .recipe-title-button strong{max-width:100%;text-align:center;line-height:1.35}
+  .recipe-title-button small{text-align:center;line-height:1.5}
+  .recipe-card-head>.meal-row-actions{width:100%;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px}
+  .recipe-card-head>.meal-row-actions .secondary-btn{flex:1 1 100%;justify-content:center}
+}
+
+/* Open Food Facts search surfaces follow the active NutriBalance theme */
+:root[data-theme="dark"] .off-search,
+:root[data-theme="dark"] .off-barcode{
+  background:#203330;
+  border-color:#38534c;
+  color:#b8d2c8;
+}
+:root[data-theme="dark"] .off-search input,
+:root[data-theme="dark"] .off-barcode input{
+  background:transparent!important;
+  color:#e0eee9!important;
+  -webkit-text-fill-color:#e0eee9;
+}
+:root[data-theme="dark"] .off-search input::placeholder,
+:root[data-theme="dark"] .off-barcode input::placeholder{color:#829992}
+:root[data-theme="dark"] .off-result{
+  background:#1b2b29;
+  border-color:#354a44;
+  color:#d4e5df;
+}
+:root[data-theme="dark"] .off-result:hover{background:#243a35}
+:root[data-theme="dark"] .off-result strong{color:#e0eee9}
+:root[data-theme="dark"] .off-result img{background:#203330}
