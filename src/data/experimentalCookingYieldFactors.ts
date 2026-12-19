@@ -1427,12 +1427,24 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
 ];
 
 export function normalizeYieldFoodName(foodName: string) {
-  return foodName.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return foodName.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/ß/g, 'ss');
+}
+
+function getYieldFoodNameVariants(foodName: string) {
+  const lower = foodName.toLowerCase();
+  const transliterated = lower
+    .replace(/ä/g, 'ae')
+    .replace(/ö/g, 'oe')
+    .replace(/ü/g, 'ue')
+    .replace(/ß/g, 'ss');
+  return [lower, normalizeYieldFoodName(foodName), transliterated];
 }
 
 export function getExperimentalYieldFactor(foodName: string, method: string) {
-  const normalizedName = normalizeYieldFoodName(foodName);
-  return experimentalCookingYieldFactors.find((factor) => factor.method === method && factor.match.test(normalizedName)) ?? null;
+  const nameVariants = getYieldFoodNameVariants(foodName);
+  return experimentalCookingYieldFactors.find((factor) =>
+    factor.method === method && nameVariants.some((name) => factor.match.test(name))
+  ) ?? null;
 }
 
 export function estimateCookedWeight(rawWeight: number, weightChangePercent: number) {
