@@ -446,6 +446,15 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     limitations: 'Richtwert für gebackene Süßkartoffel; Ölzugabe wird dadurch nicht separat bilanziert.',
   },
   {
+    id: 'study-carrots-stir-fried',
+    label: 'Karotten/Möhren, in der Pfanne kurzgebraten',
+    method: 'stir_fry',
+    match: /karotte|karotten|möhre|möhren|moehre|moehren|mohre|mohren/i,
+    weightChangePercent: -14,
+    sourceDescription: 'Lee & Chung (2020), Food Science and Preservation 27(3), Table 7: raw carrots 100.0 %; stir-fried (PF) 86.0 ± 0.5 % (−14 %), n=3.',
+    limitations: 'Einzelstudie zu Karotten; der Artikel bezeichnet PF als stir-frying. Gilt als Richtwert für Kurzbraten/Wok, nicht für langes Pfannenrösten oder Frittieren.',
+  },
+  {
     id: 'fsanz-root-vegetables-boiled',
     label: 'Wurzelgemüse, gekocht',
     method: 'boil',
