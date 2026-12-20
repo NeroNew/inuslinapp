@@ -306,3 +306,6 @@
 .selected-food:has(.ingredient-omitted-toggle input:checked) .selected-food-name>strong{text-decoration:line-through}
 :root[data-theme="dark"] .ingredient-omitted-toggle{color:#d1a58f}
 :root[data-theme="dark"] .ingredient-omitted-label{color:#d1a58f!important}
+
+.food-note{display:block;margin-top:4px;color:#168d80!important;font-size:10px;line-height:1.45;white-space:pre-wrap}
+:root[data-theme="dark"] .food-note{color:#8ed8c8!important}
