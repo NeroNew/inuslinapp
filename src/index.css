@@ -309,3 +309,30 @@
 
 .food-note{display:block;margin-top:4px;color:#168d80!important;font-size:10px;line-height:1.45;white-space:pre-wrap}
 :root[data-theme="dark"] .food-note{color:#8ed8c8!important}
+
+
+/* Keep the weight-unchanged checkbox and its label together. */
+.ingredient-unchanged-toggle{
+  display:inline-flex!important;
+  flex-direction:row!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  justify-self:start;
+  align-self:center;
+  gap:8px;
+  width:max-content;
+  max-width:100%;
+  margin:0!important;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.ingredient-unchanged-toggle input[type="checkbox"]{
+  flex:none;
+  width:16px;
+  height:16px;
+  margin:0;
+}
+.ingredient-unchanged-toggle span{
+  display:inline;
+  margin:0;
+}
