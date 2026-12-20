@@ -297,3 +297,12 @@
 :root[data-theme="dark"] .off-result:hover{background:#243a35}
 :root[data-theme="dark"] .off-result strong{color:#e0eee9}
 :root[data-theme="dark"] .off-result img{background:#203330}
+
+/* Food notes and temporarily omitted recipe ingredients */
+.ingredient-omitted-toggle{display:inline-flex;align-items:center;gap:8px;margin:4px 0 0;color:#8a7468;font-size:11px;font-weight:650;cursor:pointer}
+.ingredient-omitted-toggle input{width:16px;height:16px;accent-color:#15988c}
+.ingredient-omitted-label{display:block;color:#c18a72!important;font-size:10px;font-weight:700}
+.selected-food:has(.ingredient-omitted-toggle input:checked){opacity:.68}
+.selected-food:has(.ingredient-omitted-toggle input:checked) .selected-food-name>strong{text-decoration:line-through}
+:root[data-theme="dark"] .ingredient-omitted-toggle{color:#d1a58f}
+:root[data-theme="dark"] .ingredient-omitted-label{color:#d1a58f!important}
