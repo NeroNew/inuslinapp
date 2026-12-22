@@ -336,3 +336,7 @@
   display:inline;
   margin:0;
 }
+
+/* Show food notes in the regular meal composer. */
+.meal-food-note{display:block!important;margin-top:4px;color:#168d80!important;font-size:10px!important;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+:root[data-theme="dark"] .meal-food-note{color:#8ed8c8!important}
