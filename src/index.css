@@ -340,3 +340,12 @@
 /* Show food notes in the regular meal composer. */
 .meal-food-note{display:block!important;margin-top:4px;color:#168d80!important;font-size:10px!important;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 :root[data-theme="dark"] .meal-food-note{color:#8ed8c8!important}
+
+/* Diary day selector */
+.diary-date-control{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px solid #e5eee9}
+.diary-date-control label{font-size:12px;font-weight:700;color:#668078}
+.diary-date-control input[type="date"]{min-height:40px;min-width:170px;padding:8px 11px;border:1px solid #d5e3dd;border-radius:10px;background:#fff;color:#304e48;font:inherit}
+:root[data-theme="dark"] .diary-date-control{border-color:#2b403a}
+:root[data-theme="dark"] .diary-date-control label{color:#a5bbb2}
+:root[data-theme="dark"] .diary-date-control input[type="date"]{background:#142120;border-color:#3a514b;color:#e0eee9}
+@media(max-width:520px){.diary-date-control{display:grid;grid-template-columns:1fr auto}.diary-date-control label{grid-column:1/-1}.diary-date-control input[type="date"]{width:100%;min-width:0}}
