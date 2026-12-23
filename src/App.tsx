@@ -28,6 +28,7 @@ function App() {
   const [page, setPage] = useState<Page>(() => { try { const saved = sessionStorage.getItem('nutribalance-current-page') as Page | null; return saved && nav.some(item => item.label === saved) ? saved : 'Übersicht' } catch { return 'Übersicht' } })
   const [darkMode, setDarkMode] = useState(() => { try { return localStorage.getItem('nutribalance-theme') === 'dark' } catch { return false } })
   const [meals, setMeals] = useState<Meal[]>([])
+  const [diaryDate, setDiaryDate] = useState(() => { const today = new Date(); return `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}` })
   const [nutritionGoal, setNutritionGoal] = useState<{energy_kcal:number;carbohydrates_pct:number;fat_pct:number;protein_pct:number}|null>(null)
   const [showComposer, setShowComposer] = useState(false)
   const [editingMeal, setEditingMeal] = useState<Meal | null>(null)
@@ -70,11 +71,10 @@ function App() {
     async function loadMeals() {
       setMealsLoading(true)
       setMealError('')
-      const start = new Date()
+      const start = page === 'Tagebuch' ? new Date(`${diaryDate}T00:00:00`) : new Date()
       start.setHours(0, 0, 0, 0)
       if (page === 'Auswertungen') start.setDate(start.getDate() - 6)
-      const end = new Date()
-      end.setHours(0, 0, 0, 0)
+      const end = new Date(start)
       end.setDate(end.getDate() + 1)
       let query = supabase!
         .from('meals')
@@ -114,7 +114,7 @@ function App() {
     }
     loadMeals()
     return () => { cancelled = true }
-  }, [session, page, mealRefresh])
+  }, [session, page, mealRefresh, diaryDate])
 
   useEffect(() => {
     if (!supabase || !session) { setNutritionGoal(null); return }
@@ -145,14 +145,14 @@ function App() {
         {mealError && page !== 'Einstellungen' && <div className="form-error meal-error">{mealError}</div>}{page === 'Lebensmittel' && supabase && session ? <FoodManager supabase={supabase} userId={session.user.id} onAddToMeal={food=>{setQuickAddFood(food);setShowComposer(true)}}/> : page === 'Rezepte' && supabase && session ? <Recipes supabase={supabase} userId={session.user.id} onAddToMeal={(food,portionGrams)=>{setEditingMeal(null);setQuickAddFood(null);setQuickAddPortionGrams(undefined);setQuickAddFood(food);setQuickAddPortionGrams(portionGrams);setComposerInstance(v=>v+1);setShowComposer(true)}}/> : page === 'Einstellungen' && supabase && session ? <AccountSettings supabase={supabase} email={session.user.email ?? ''} userId={session.user.id} recoveryMode={recoveryMode}/> : <>
         {!isSupabaseConfigured && <div className="notice"><span className="notice-dot"/> <span><strong>Lokaler Vorschaumodus</strong> – Beispieldaten werden nur in dieser Sitzung gehalten. Supabase ist noch nicht verbunden.</span></div>}
         {page === 'Übersicht' || page === 'Tagebuch' ? <>
-          {page === 'Tagebuch' && <section className="panel diary-heading"><div className="panel-heading"><div><h2>Alle gespeicherten Mahlzeiten</h2><p>Neueste Einträge zuerst</p></div><span className="soft-tag">Tagebuch</span></div></section>}
+          {page === 'Tagebuch' && <section className="panel diary-heading"><div className="panel-heading"><div><h2>Tagebuch</h2><p>Wähle einen Tag, um dessen Mahlzeiten und Nährwerte anzusehen.</p></div><span className="soft-tag">Tagesansicht</span></div><div className="diary-date-control"><label htmlFor="diary-date">Angezeigter Tag</label><input id="diary-date" type="date" value={diaryDate} onChange={e=>setDiaryDate(e.target.value)}/><button type="button" className="secondary-btn" onClick={()=>{const today=new Date();setDiaryDate(`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`)}}>Heute</button></div></section>}
           <section className="stats-grid">
-            <Stat icon={Utensils} label="Energie" value={fmt(total('kcal'))} unit="kcal" note={page === 'Tagebuch' ? 'im Tagebuch erfasst' : 'heute erfasst'} tint="mint"/>
-            <Stat icon={ClipboardList} label="Kohlenhydrate" value={fmt(total('carbohydrates'))} unit="g" note="heute erfasst" tint="blue"/>
-            <Stat icon={Droplets} label="Davon Zucker" value={fmt(total('sugar'))} unit="g" note="heute erfasst" tint="peach"/>
-            <Stat icon={Leaf} label="Ballaststoffe" value={fmt(total('fiber'))} unit="g" note="heute erfasst" tint="lilac"/>
+            <Stat icon={Utensils} label="Energie" value={fmt(total('kcal'))} unit="kcal" note={page === 'Tagebuch' ? 'am ausgewählten Tag' : 'heute erfasst'} tint="mint"/>
+            <Stat icon={ClipboardList} label="Kohlenhydrate" value={fmt(total('carbohydrates'))} unit="g" note={page === 'Tagebuch' ? 'am ausgewählten Tag' : 'heute erfasst'} tint="blue"/>
+            <Stat icon={Droplets} label="Davon Zucker" value={fmt(total('sugar'))} unit="g" note={page === 'Tagebuch' ? 'am ausgewählten Tag' : 'heute erfasst'} tint="peach"/>
+            <Stat icon={Leaf} label="Ballaststoffe" value={fmt(total('fiber'))} unit="g" note={page === 'Tagebuch' ? 'am ausgewählten Tag' : 'heute erfasst'} tint="lilac"/>
           </section>
-          <div className="content-grid"><section className="panel meals-panel"><div className="panel-heading"><div><h2>Deine Mahlzeiten</h2><p>{page === 'Tagebuch' ? 'Alle gespeicherten Einträge' : 'Was heute auf deinem Teller war'}</p></div><button className="text-btn" onClick={() => setPage('Tagebuch')}>Alle ansehen →</button></div>
+          <div className="content-grid"><section className="panel meals-panel"><div className="panel-heading"><div><h2>Deine Mahlzeiten</h2><p>{page === 'Tagebuch' ? `Einträge vom ${new Date(diaryDate+'T00:00:00').toLocaleDateString('de-DE')}` : 'Was heute auf deinem Teller war'}</p></div><button className="text-btn" onClick={() => setPage('Tagebuch')}>Alle ansehen →</button></div>
             {mealsLoading ? <div className="empty">Mahlzeiten werden geladen …</div> : meals.length ? (['Frühstück','Mittagessen','Abendessen','Snack'] as const).map((group) => {
               const groupMeals = meals.filter(m => m.type === group).sort((a,b) => (a.eatenAt ?? '').localeCompare(b.eatenAt ?? ''))
               return <details className="meal-group" key={group} open>
@@ -167,10 +167,10 @@ function App() {
                   </div>
                 </details>) : <p className="meal-group-empty">Noch keine Mahlzeiten.</p>}
               </details>
-            }) : <div className="empty">Noch keine Mahlzeiten eingetragen.</div>}
+            }) : <div className="empty">{page === 'Tagebuch' ? 'Für diesen Tag sind noch keine Mahlzeiten eingetragen.' : 'Noch keine Mahlzeiten eingetragen.'}</div>}
             <button className="add-dashed" onClick={() => {setQuickAddFood(null);setShowComposer(true)}}><Plus size={17}/> Weitere Mahlzeit eintragen</button>
           </section>
-          <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>{page === 'Tagebuch' ? 'Aufnahme aller Einträge' : 'Aufnahme heute'}</p></div><span className="soft-tag">{page === 'Tagebuch' ? 'Gesamt' : 'Heute'}</span></div>
+          <section className="panel nutrition-panel"><div className="panel-heading"><div><h2>Nährstoffübersicht</h2><p>{page === 'Tagebuch' ? 'Aufnahme am ausgewählten Tag' : 'Aufnahme heute'}</p></div><span className="soft-tag">{page === 'Tagebuch' ? 'Ausgewählter Tag' : 'Heute'}</span></div>
             {nutritionGoal ? <>
               <GoalNutrient label="Kohlenhydrate" value={total('carbohydrates')} target={nutritionGoal.energy_kcal*nutritionGoal.carbohydrates_pct/100/4} unit="g" percent={nutritionGoal.carbohydrates_pct} color="blue"/>
               <GoalNutrient label="Fett" value={total('fat')} target={nutritionGoal.energy_kcal*nutritionGoal.fat_pct/100/9} unit="g" percent={nutritionGoal.fat_pct} color="orange"/>
