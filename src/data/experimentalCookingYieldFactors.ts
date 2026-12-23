@@ -682,6 +682,15 @@ export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
     limitations: 'Sammelwert für fruchttragendes Gemüse; keine separate Paprika-Messung.',
   },
   {
+    id: 'study-pepper-pan-fried-proxy',
+    label: 'Paprika, gebraten',
+    method: 'pan_fry',
+    match: /paprika|spitzpaprika|bell pepper|capsicum/i,
+    weightChangePercent: -27,
+    sourceDescription: 'Näherungswert auf Basis einer Bell-Pepper-Röststudie: 26,0–28,3 % Gewichtsverlust vor dem Schälen; Mittelwert 27,15 %, gerundet auf −27 %.',
+    limitations: 'Übertragungswert für gebratene Paprikastreifen/-stücke, kein direkt gemessener Pfannen-Bratwert. Die Studie untersuchte ganze Früchte beim Rösten; Schnittgröße, Pfannenhitze, Dauer und Ölmenge können den tatsächlichen Verlust verändern.',
+  },
+  {
     id: 'fsanz-mushrooms-boiled',
     label: 'Champignons und Speisepilze, gekocht',
     method: 'boil',
