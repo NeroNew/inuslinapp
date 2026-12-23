@@ -18,6 +18,16 @@ export type ExperimentalYieldFactor = {
 
 export const experimentalCookingYieldFactors: ExperimentalYieldFactor[] = [
 
+  // User-researched provisional estimate for short, open reduction of coconut milk.
+  {
+    id: 'user-coconut-milk-reduced',
+    label: 'Kokosmilch, 5–10 Minuten offen eingekocht',
+    method: 'boil',
+    match: /kokosmilch|coconut milk/i,
+    weightChangePercent: -35,
+    sourceDescription: 'Vorläufiger Schätzwert aus Nutzerrecherche: Mittelwert aus 30–40 % Gewichtsverlust (−35 %); kein direkt verifizierter Studienmesswert.',
+    limitations: 'Gilt als Richtwert für Kokosmilch, die etwa 5–10 Minuten offen für eine Sauce eingeköchelt wird. Tatsächlicher Verlust hängt stark von Topf-/Pfannengröße, Füllhöhe, Hitze, Rühren und Produktzusammensetzung ab. Nicht auf Kokoscreme oder geschlossenes Köcheln übertragen.',
+  },
   // Specific measured yield factors from Livsmedelsverket PM 2024.
   // These rules precede broad FSANZ categories so the measured food/method pair wins.
   {
