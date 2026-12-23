@@ -80,7 +80,7 @@ function App() {
         .from('meals')
         .select('id,title,meal_type,eaten_at,meal_entries(food_name_snapshot,amount_g,amount_value,amount_unit,energy_kcal_snapshot,carbohydrates_g_snapshot,sugars_g_snapshot,fiber_g_snapshot,protein_g_snapshot,fat_g_snapshot)')
         .eq('owner_id', session!.user.id)
-      if (page !== 'Tagebuch') query = query.gte('eaten_at', start.toISOString()).lt('eaten_at', end.toISOString())
+      query = query.gte('eaten_at', start.toISOString()).lt('eaten_at', end.toISOString())
       const { data, error } = await query.order('eaten_at', { ascending: page === 'Tagebuch' ? false : true })
       if (cancelled) return
       if (error) {
